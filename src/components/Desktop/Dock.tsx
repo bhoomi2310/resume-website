@@ -1,11 +1,9 @@
-import React, { useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useAnimationControls, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { WindowId } from '../../types';
 import {
   MacFinderIcon,
   MacSafariIcon,
-  MacProjectsIcon,
   MacBriefcaseIcon,
   MacTerminalIcon,
   MacBooksIcon,
@@ -14,7 +12,8 @@ import {
   MacMessagesIcon,
   MacMailIcon,
   MacPreviewIcon,
-  MacSquircle,
+  MacGithubIcon,
+  MacLinkedinIcon,
   MacTrashIcon,
 } from './MacIcons';
 
@@ -30,22 +29,6 @@ interface DockItemConfig {
   isExternal?: boolean;
   externalUrl?: string;
 }
-
-const GithubDockIcon: React.FC<{ className?: string }> = ({ className = 'w-full h-full' }) => (
-  <div className={className}>
-    <MacSquircle gradient="from-[#2D333B] to-[#1C2128]">
-      <FaGithub className="w-[58%] h-[58%] text-white" />
-    </MacSquircle>
-  </div>
-);
-
-const LinkedinDockIcon: React.FC<{ className?: string }> = ({ className = 'w-full h-full' }) => (
-  <div className={className}>
-    <MacSquircle gradient="from-[#0A66C2] to-[#004182]">
-      <FaLinkedin className="w-[58%] h-[58%] text-white" />
-    </MacSquircle>
-  </div>
-);
 
 const dockItems: DockItemConfig[] = [
   {
@@ -101,14 +84,14 @@ const dockItems: DockItemConfig[] = [
   {
     id: 'github',
     label: 'GitHub',
-    icon: GithubDockIcon,
+    icon: MacGithubIcon,
     isExternal: true,
     externalUrl: 'https://github.com/bhoomi2310',
   },
   {
     id: 'linkedin',
     label: 'LinkedIn',
-    icon: LinkedinDockIcon,
+    icon: MacLinkedinIcon,
     isExternal: true,
     externalUrl: 'https://www.linkedin.com/in/bhoomi23/',
   },
@@ -119,13 +102,17 @@ const dockItems: DockItemConfig[] = [
   },
 ];
 
+// 58px icons, shrinking so the whole dock still fits on narrow windows
+const getIconSize = () => Math.min(58, (window.innerWidth - 80) / dockItems.length);
+
 interface DockIconItemProps {
   item: DockItemConfig;
   isOpen: boolean;
   mouseX: any;
   onOpenApp: (id: WindowId) => void;
-  onHover: (item: DockItemConfig, elem: HTMLElement) => void;
-  onLeave: () => void;
+  size: number;
+  isHovered: boolean;
+  onHover: (id: DockItemConfig['id'] | null) => void;
 }
 
 const DockIconItem: React.FC<DockIconItemProps> = ({
@@ -133,8 +120,9 @@ const DockIconItem: React.FC<DockIconItemProps> = ({
   isOpen,
   mouseX,
   onOpenApp,
+  size,
+  isHovered,
   onHover,
-  onLeave,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -144,16 +132,29 @@ const DockIconItem: React.FC<DockIconItemProps> = ({
     return val - bounds.x - bounds.width / 2;
   });
 
-  // Scale: 48px standard, up to 70px on hover
-  const widthSync = useTransform(distance, [-120, 0, 120], [48, 70, 48]);
+  // Magnify by up to 45% under the pointer
+  const widthSync = useTransform(() => {
+    const proximity = Math.max(0, 1 - Math.abs(distance.get()) / 140);
+    return size * (1 + 0.45 * proximity);
+  });
   const width = useSpring(widthSync, { mass: 0.1, stiffness: 200, damping: 14 });
+
+  // Launch bounce, as macOS does when an app is opened from the Dock
+  const bounce = useAnimationControls();
+  const reduceMotion = useReducedMotion();
 
   const handleClick = () => {
     if (item.id === 'trash') {
-      alert("Trash is empty — zero junk code here!");
+      alert("The Trash is full of bugs I already fixed.");
     } else if (item.isExternal && item.externalUrl) {
       window.open(item.externalUrl, '_blank', 'noopener,noreferrer');
     } else {
+      if (!isOpen && !reduceMotion) {
+        bounce.start({
+          y: [0, -22, 0, -10, 0],
+          transition: { duration: 0.75, times: [0, 0.28, 0.56, 0.78, 1], ease: 'easeInOut' },
+        });
+      }
       onOpenApp(item.id as WindowId);
     }
   };
@@ -163,34 +164,43 @@ const DockIconItem: React.FC<DockIconItemProps> = ({
   return (
     <div
       ref={ref}
-      onMouseEnter={() => {
-        if (ref.current) {
-          onHover(item, ref.current);
-        }
-      }}
-      onMouseLeave={onLeave}
-      className="relative flex flex-col items-center justify-end py-0.5"
+      onMouseEnter={() => onHover(item.id)}
+      onMouseLeave={() => onHover(null)}
+      className="relative flex flex-col items-center justify-end"
     >
+      {isHovered && (
+        <motion.div
+          initial={{ opacity: 0, x: '-50%' }}
+          animate={{ opacity: 1, x: '-50%' }}
+          transition={{ duration: 0.1 }}
+          className="mac-tooltip absolute bottom-full left-1/2 mb-2.5 px-3 py-1 rounded-md text-[13px] whitespace-nowrap pointer-events-none z-50"
+        >
+          {item.label}
+          <div className="mac-tooltip-caret absolute top-full left-1/2 -translate-x-1/2 border-[6px] border-transparent" />
+        </motion.div>
+      )}
+
       {/* Magnified App Icon */}
       <motion.button
         style={{ width, height: width }}
+        animate={bounce}
         onClick={handleClick}
-        className="flex items-center justify-center focus:outline-none relative group select-none"
-        whileTap={{ scale: 0.88 }}
+        className="flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-2xl relative select-none"
+        whileTap={{ filter: 'brightness(0.65)' }}
         aria-label={item.label}
       >
-        <div className="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.28)] transition-transform group-hover:brightness-105">
+        <div className="w-full h-full drop-shadow-[0_2px_3px_rgba(0,0,0,0.22)]">
           <IconComponent className="w-full h-full" />
         </div>
       </motion.button>
 
       {/* Running indicator dot */}
-      <div className="h-1.5 flex items-center justify-center mt-1">
+      <div className="h-1 flex items-center justify-center">
         {isOpen && (
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            className="w-1.5 h-1.5 rounded-full bg-slate-900/80 dark:bg-white/90 shadow-[0_0_2px_rgba(255,255,255,0.6)]"
+            className="w-1 h-1 rounded-full bg-black/75 dark:bg-white/85"
           />
         )}
       </div>
@@ -199,64 +209,30 @@ const DockIconItem: React.FC<DockIconItemProps> = ({
 };
 
 export const Dock: React.FC<DockProps> = ({ openWindows, onOpenApp }) => {
-  const navRef = useRef<HTMLElement>(null);
   const mouseX = useMotionValue(Infinity);
-  const [activeTooltip, setActiveTooltip] = useState<{
-    label: string;
-    x: number;
-    isExternal?: boolean;
-  } | null>(null);
+  const [hoveredId, setHoveredId] = useState<DockItemConfig['id'] | null>(null);
+  const [iconSize, setIconSize] = useState(getIconSize);
 
-  const handleHover = (item: DockItemConfig, elem: HTMLElement) => {
-    const iconRect = elem.getBoundingClientRect();
-    const navRect = navRef.current?.getBoundingClientRect();
-    if (navRect) {
-      const centerX = iconRect.left + iconRect.width / 2 - navRect.left;
-      setActiveTooltip({
-        label: item.label,
-        x: centerX,
-        isExternal: item.isExternal,
-      });
-    }
-  };
-
-  const handleLeave = () => {
-    setActiveTooltip(null);
-  };
+  useEffect(() => {
+    const onResize = () => setIconSize(getIconSize());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   return (
     <nav
-      ref={navRef}
       aria-label="Application Dock"
-      className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-full px-2 pointer-events-auto"
+      className="fixed bottom-1.5 left-1/2 -translate-x-1/2 z-40 pointer-events-auto"
     >
-      {/* macOS Sliding Dock Tooltip - Positioned above dock, completely unclipped */}
-      {activeTooltip && (
-        <motion.div
-          initial={{ opacity: 0, y: 4, scale: 0.92 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 4 }}
-          transition={{ duration: 0.15, ease: 'easeOut' }}
-          style={{
-            left: activeTooltip.x,
-          }}
-          className="absolute -top-11 -translate-x-1/2 px-3 py-1 rounded-lg bg-slate-900/90 text-white dark:bg-slate-800/95 dark:text-slate-100 text-[11px] font-semibold tracking-tight shadow-xl backdrop-blur-md whitespace-nowrap pointer-events-none z-50 border border-white/20 flex items-center gap-1.5"
-        >
-          <span>{activeTooltip.label}</span>
-          {activeTooltip.isExternal && <span className="opacity-70 text-[9px]">↗</span>}
-          {/* Authentic bottom caret triangle */}
-          <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-0.5 border-4 border-transparent border-t-slate-900/90 dark:border-t-slate-800/95" />
-        </motion.div>
-      )}
-
       {/* Authentic macOS Dock Glass Tray */}
       <div
         onMouseMove={(e) => mouseX.set(e.pageX)}
         onMouseLeave={() => {
           mouseX.set(Infinity);
-          setActiveTooltip(null);
+          setHoveredId(null);
         }}
-        className="mac-dock-glass px-3 pt-2 pb-1 rounded-3xl flex items-end gap-2.5 sm:gap-3 overflow-visible max-w-[95vw] shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_12px_32px_rgba(0,0,0,0.3)]"
+        style={{ height: iconSize + 12 }}
+        className="mac-dock-glass px-1.5 pb-1 rounded-[22px] flex items-end"
       >
         {dockItems.map((item) => {
           const isOpen = openWindows.includes(item.id as WindowId);
@@ -264,15 +240,16 @@ export const Dock: React.FC<DockProps> = ({ openWindows, onOpenApp }) => {
             <React.Fragment key={item.id}>
               {/* Authentic macOS dock divider separating built-in apps, web shortcuts, and trash */}
               {(item.id === 'github' || item.id === 'trash') && (
-                <div className="h-10 w-[1px] bg-black/15 dark:bg-white/20 mx-0.5 mb-3 self-center rounded-full pointer-events-none" />
+                <div className="h-[70%] w-px bg-black/20 dark:bg-white/25 mx-1.5 self-center pointer-events-none" />
               )}
               <DockIconItem
                 item={item}
                 isOpen={isOpen}
                 mouseX={mouseX}
                 onOpenApp={onOpenApp}
-                onHover={handleHover}
-                onLeave={handleLeave}
+                size={iconSize}
+                isHovered={hoveredId === item.id}
+                onHover={setHoveredId}
               />
             </React.Fragment>
           );

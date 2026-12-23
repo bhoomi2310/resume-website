@@ -67,33 +67,46 @@
 }
 
 .mac-dock-glass {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(24px) saturate(125%);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
+  border: 0.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
 .dark .mac-dock-glass {
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 16px 40px -6px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  background: rgba(40, 38, 60, 0.38);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.mac-tooltip {
+  background: #ECECEC;
+  color: rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.dark .mac-tooltip {
+  background: #323234;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.mac-tooltip-caret {
+  border-top-color: #ECECEC;
+}
+
+.dark .mac-tooltip-caret {
+  border-top-color: #323234;
 }
 
 .mac-menu-glass {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
 }
 
 .dark .mac-menu-glass {
-  background: rgba(11, 15, 25, 0.78);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 6, 30, 0.35);
 }
 
 /* Official macOS Dynamic Wallpapers (4K Ultra-HD) */

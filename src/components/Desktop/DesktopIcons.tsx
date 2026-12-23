@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { WindowId } from '../../types';
 import {
   MacDesktopFolder,
-  MacPdfFileIcon,
-  MacTextDocumentIcon,
-  MacAirmailIcon,
+  MacAboutFileIcon,
+  MacContactFileIcon,
   MacPhotoFileIcon,
+  MacResumeFileIcon,
 } from './MacIcons';
 import { Cpu, Code2 } from 'lucide-react';
 
@@ -30,57 +30,55 @@ export const DesktopIcons: React.FC<DesktopIconsProps> = ({ onOpenApp }) => {
   const [selectedId, setSelectedId] = useState<WindowId | null>(null);
 
   const icons: DesktopIconConfig[] = [
-    // Top Left: about me (macOS Text Document with dog-ear fold)
+    // Top Left: about me (text document showing the bio)
     {
       id: 'about',
       label: 'about me',
       position: { top: '18%', left: '5%' },
-      icon: <MacTextDocumentIcon className="w-14 h-16 drop-shadow-md" />,
+      icon: <MacAboutFileIcon />,
     },
-    // Mid Left: contact me (macOS Airmail Document with stamp and envelope)
+    // Mid Left: contact me (contact card file)
     {
       id: 'contact',
       label: 'contact me',
       position: { top: '35%', left: '22%' },
-      icon: <MacAirmailIcon className="w-14 h-16 drop-shadow-md" />,
+      icon: <MacContactFileIcon />,
     },
-    // Lower Left: skills (Authentic 3D macOS blue folder with skills chip badge)
+    // Lower Left: skills (system folder with chip symbol)
     {
       id: 'skills',
       label: 'skills',
       position: { top: '62%', left: '13%' },
       icon: (
         <MacDesktopFolder
-          className="w-16 h-14"
-          badge={<Cpu className="w-5 h-5 text-white/90" />}
+          badge={<Cpu className="w-6 h-6" strokeWidth={2.4} />}
         />
       ),
     },
-    // Top Right: resume.pdf (Authentic macOS PDF document with folded corner & red PDF badge)
+    // Top Right: resume.pdf (thumbnail of the actual PDF)
     {
       id: 'resume',
       label: 'resume.pdf',
       position: { top: '19%', right: '11%' },
-      icon: <MacPdfFileIcon className="w-14 h-16 drop-shadow-md" />,
+      icon: <MacResumeFileIcon />,
     },
-    // Mid Right: projects (Authentic 3D macOS blue folder with code badge)
+    // Mid Right: projects (system folder with code symbol)
     {
       id: 'projects',
       label: 'projects',
       position: { top: '41%', right: '23%' },
       icon: (
         <MacDesktopFolder
-          className="w-16 h-14"
-          badge={<Code2 className="w-5 h-5 text-white/90" />}
+          badge={<Code2 className="w-6 h-6" strokeWidth={2.6} />}
         />
       ),
     },
-    // Lower Right: my picture (Authentic macOS image preview card)
+    // Lower Right: my picture (thumbnail of the actual photo)
     {
       id: 'photo',
       label: 'my picture',
       position: { top: '62%', right: '13%' },
-      icon: <MacPhotoFileIcon className="drop-shadow-md" />,
+      icon: <MacPhotoFileIcon />,
     },
   ];
 
@@ -136,21 +134,23 @@ export const DesktopIcons: React.FC<DesktopIconsProps> = ({ onOpenApp }) => {
             }}
             className={`min-w-[5.5rem] px-2 py-2 rounded-xl flex flex-col items-center text-center cursor-pointer pointer-events-auto group transition-all duration-150 focus:outline-none ${
               isSelected
-                ? 'bg-blue-500/15 ring-1 ring-blue-400/40 rounded-xl'
-                : 'hover:bg-white/10 dark:hover:bg-white/5'
+                ? ''
+                : 'focus-visible:ring-2 focus-visible:ring-sky-400'
             }`}
           >
             {/* Icon Graphic Container with strict bounds */}
-            <div className="w-16 h-16 flex items-center justify-center relative group-hover:scale-105 group-active:scale-95 transition-transform duration-200">
+            <div className={`w-[76px] h-[76px] p-1 flex items-center justify-center relative rounded-lg ${
+                isSelected ? 'bg-black/25 ring-1 ring-white/25' : ''
+              }`}>
               {item.icon}
             </div>
 
             {/* macOS Desktop Icon Label with Authentic Text Shadow & Selection Pill */}
             <span
-              className={`mt-1.5 px-2 py-0.5 rounded text-[11px] font-medium tracking-normal leading-tight whitespace-nowrap transition-colors select-none ${
+              className={`mt-1 px-1.5 py-0.5 rounded text-[12px] font-medium tracking-normal leading-tight whitespace-nowrap transition-colors select-none ${
                 isSelected
-                  ? 'bg-[#0058D0] text-white shadow-sm ring-1 ring-white/30'
-                  : 'text-white drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.9)] [text-shadow:0_1px_2.5px_rgba(0,0,0,0.9),0_0_1px_rgba(0,0,0,0.8)]'
+                  ? 'bg-[#0058D0] text-white'
+                  : 'text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.75),0_0_4px_rgba(0,0,0,0.35)]'
               }`}
             >
               {item.label}

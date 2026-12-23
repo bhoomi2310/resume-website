@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Wifi, Battery, Volume2, Sun, Moon, Command } from 'lucide-react';
+import { IoBatteryFull, IoMoon, IoSunny, IoVolumeMedium, IoWifi } from 'react-icons/io5';
 import { FaApple } from 'react-icons/fa';
 
 interface MenuBarProps {
@@ -42,18 +42,18 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   }, []);
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-7 z-50 mac-menu-glass flex items-center justify-between px-3 text-xs text-slate-800 dark:text-slate-200 transition-colors select-none font-medium">
+    <header className="fixed top-0 left-0 right-0 h-7 z-50 mac-menu-glass flex items-center justify-between px-3 text-[13px] text-black/85 dark:text-white/95 select-none font-medium">
       {/* Left side: Logo, Name, Active App, Menu items */}
       <div className="flex items-center gap-4">
         {/* Apple Logo with menu dropdown */}
         <div className="relative">
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="flex items-center gap-1.5 px-1.5 py-0.5 rounded hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors focus:outline-none"
+            className="flex items-center gap-1.5 px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15 focus:outline-none"
             aria-label="System Menu"
           >
-            <FaApple className="w-3.5 h-3.5 text-slate-800 dark:text-slate-100" />
-            <span className="font-semibold tracking-tight text-slate-900 dark:text-white">
+            <FaApple className="w-4 h-4" />
+            <span className="font-bold">
               Bhoomi Gupta
             </span>
           </button>
@@ -64,47 +64,47 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                 className="fixed inset-0 z-40"
                 onClick={() => setIsMenuOpen(false)}
               />
-              <div className="absolute top-7 left-0 w-52 py-1.5 mac-glass rounded-xl shadow-xl border border-slate-200/80 dark:border-slate-700/70 z-50 animate-in fade-in zoom-in-95 duration-100 text-slate-800 dark:text-slate-200">
+              <div className="absolute top-7 left-0 w-60 p-1.5 mac-glass rounded-xl shadow-xl z-50 animate-in fade-in zoom-in-95 duration-100 text-slate-800 dark:text-slate-200">
                 <button
                   onClick={() => {
                     onOpenApp('about');
                     setIsMenuOpen(false);
                   }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center justify-between transition-colors text-xs"
+                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
                 >
                   <span>About This Portfolio</span>
-                  <span className="text-[10px] opacity-60">⌘I</span>
+                  <span className="text-[12px] opacity-50">⌘I</span>
                 </button>
                 <button
                   onClick={() => {
                     onOpenApp('resume');
                     setIsMenuOpen(false);
                   }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center justify-between transition-colors text-xs"
+                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
                 >
                   <span>View Resume</span>
-                  <span className="text-[10px] opacity-60">⌘R</span>
+                  <span className="text-[12px] opacity-50">⌘R</span>
                 </button>
-                <div className="my-1 border-t border-slate-200/60 dark:border-slate-700/50" />
+                <div className="my-1 mx-2.5 border-t border-slate-200/60 dark:border-slate-700/50" />
                 <button
                   onClick={() => {
                     onToggleTheme();
                     setIsMenuOpen(false);
                   }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center justify-between transition-colors text-xs"
+                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
                 >
                   <span>Toggle {isDark ? "Light" : "Dark"} Mode</span>
-                  <span className="text-[10px] opacity-60">⌘T</span>
+                  <span className="text-[12px] opacity-50">⌘T</span>
                 </button>
-                <div className="my-1 border-t border-slate-200/60 dark:border-slate-700/50" />
+                <div className="my-1 mx-2.5 border-t border-slate-200/60 dark:border-slate-700/50" />
                 <button
                   onClick={() => {
                     window.location.reload();
                   }}
-                  className="w-full text-left px-3 py-1.5 hover:bg-sky-500 hover:text-white flex items-center justify-between transition-colors text-xs"
+                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
                 >
                   <span>Restart Desktop</span>
-                  <span className="text-[10px] opacity-60">⌘⇧R</span>
+                  <span className="text-[12px] opacity-50">⌘⇧R</span>
                 </button>
               </div>
             </>
@@ -112,25 +112,25 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         </div>
 
         {/* Active Application / Window Indicator */}
-        <span className="font-semibold text-slate-700 dark:text-slate-300 hidden sm:inline-block">
+        <span className="font-semibold hidden sm:inline-block">
           {activeAppName}
         </span>
 
         {/* Standard macOS Menu Items */}
-        <nav className="hidden md:flex items-center gap-3 opacity-80 text-xs">
-          <button onClick={() => onOpenApp('projects')} className="hover:opacity-100 transition-opacity">
+        <nav className="hidden md:flex items-center gap-4">
+          <button onClick={() => onOpenApp('projects')} className="hover:opacity-70">
             Projects
           </button>
-          <button onClick={() => onOpenApp('experience')} className="hover:opacity-100 transition-opacity">
+          <button onClick={() => onOpenApp('experience')} className="hover:opacity-70">
             Experience
           </button>
-          <button onClick={() => onOpenApp('skills')} className="hover:opacity-100 transition-opacity">
+          <button onClick={() => onOpenApp('skills')} className="hover:opacity-70">
             Skills
           </button>
-          <button onClick={() => onOpenApp('certifications')} className="hover:opacity-100 transition-opacity">
+          <button onClick={() => onOpenApp('certifications')} className="hover:opacity-70">
             Achievements
           </button>
-          <button onClick={() => onOpenApp('chat')} className="hover:opacity-100 transition-opacity">
+          <button onClick={() => onOpenApp('chat')} className="hover:opacity-70">
             Ask AI
           </button>
         </nav>
@@ -141,35 +141,35 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         {/* Theme toggle */}
         <button
           onClick={onToggleTheme}
-          className="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors flex items-center text-slate-700 dark:text-slate-300"
+          className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/15 flex items-center"
           title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
           aria-label="Toggle theme"
         >
-          {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
+          {isDark ? <IoSunny className="w-4 h-4" /> : <IoMoon className="w-3.5 h-3.5" />}
         </button>
 
         {/* Volume icon */}
         <button
           onClick={() => onOpenApp('music')}
-          className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors hidden sm:block"
+          className="hidden sm:block"
           title="Music Box"
+          aria-label="Open Music Box"
         >
-          <Volume2 className="w-3.5 h-3.5" />
+          <IoVolumeMedium className="w-[18px] h-[18px]" />
         </button>
 
-        {/* Wi-Fi */}
-        <span className="hidden sm:inline-flex items-center" title="Wi-Fi: Connected">
-          <Wifi className="w-3.5 h-3.5" />
+        {/* Battery */}
+        <span className="hidden sm:inline-flex" title="Battery: 100%">
+          <IoBatteryFull className="w-[22px] h-[22px]" />
         </span>
 
-        {/* Battery with percentage */}
-        <div className="hidden sm:flex items-center gap-1 opacity-90" title="Battery: 100%">
-          <span className="text-[10px]">100%</span>
-          <Battery className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-        </div>
+        {/* Wi-Fi */}
+        <span className="hidden sm:inline-flex" title="Wi-Fi: Connected">
+          <IoWifi className="w-[17px] h-[17px]" />
+        </span>
 
         {/* Live Date and Time */}
-        <div className="flex items-center gap-1.5 font-medium tabular-nums pl-1 border-l border-slate-300/60 dark:border-slate-700/60">
+        <div className="flex items-center gap-2 tabular-nums">
           <span className="hidden lg:inline">{dateStr}</span>
           <span>{timeStr}</span>
         </div>

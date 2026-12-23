@@ -57,7 +57,7 @@ module.exports = {
       },
       fontFamily: {
         display: ['Outfit', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'system-ui', 'sans-serif'],
         serif: ['Newsreader', 'Playfair Display', 'Georgia', 'serif'],
         mono: ['SF Mono', 'Menlo', 'Monaco', 'Courier New', 'monospace'],
       },

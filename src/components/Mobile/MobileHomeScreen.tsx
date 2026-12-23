@@ -5,13 +5,11 @@ import {
   Wifi,
   Battery,
 } from 'lucide-react';
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { profileData } from '../../data/profile';
 import { WindowId } from '../../types';
 import {
   MacFinderIcon,
   MacSafariIcon,
-  MacProjectsIcon,
   MacBriefcaseIcon,
   MacTerminalIcon,
   MacBooksIcon,
@@ -20,7 +18,10 @@ import {
   MacMessagesIcon,
   MacMailIcon,
   MacPreviewIcon,
-  MacSquircle,
+  MacContactsIcon,
+  MacPhotosIcon,
+  MacGithubIcon,
+  MacLinkedinIcon,
 } from '../Desktop/MacIcons';
 
 interface MobileHomeScreenProps {
@@ -37,66 +38,6 @@ interface AppIconConfig {
   externalUrl?: string;
   badge?: string;
 }
-
-const MobileGithubIcon: React.FC<{ className?: string }> = ({ className = 'w-full h-full' }) => (
-  <div className={`w-full h-full ${className}`}>
-    <MacSquircle gradient="from-[#24292F] to-[#0D1117]">
-      <FaGithub className="w-[58%] h-[58%] text-white drop-shadow-xs" />
-    </MacSquircle>
-  </div>
-);
-
-const MobileLinkedinIcon: React.FC<{ className?: string }> = ({ className = 'w-full h-full' }) => (
-  <div className={`w-full h-full ${className}`}>
-    <MacSquircle gradient="from-[#0A66C2] to-[#004182]">
-      <FaLinkedin className="w-[58%] h-[58%] text-white drop-shadow-xs" />
-    </MacSquircle>
-  </div>
-);
-
-const MobileContactsIcon: React.FC<{ className?: string }> = ({ className = 'w-full h-full' }) => (
-  <div className={`w-full h-full ${className}`}>
-    <MacSquircle gradient="from-[#78716C] via-[#57534E] to-[#292524]">
-      {/* Authentic macOS / iOS Address Book / Contacts design */}
-      <div className="w-full h-full relative flex items-center justify-center">
-        {/* Right side tab markers */}
-        <div className="absolute right-1 top-2 bottom-2 w-1 flex flex-col justify-between py-1 opacity-80">
-          <span className="w-full h-1 rounded-full bg-rose-400" />
-          <span className="w-full h-1 rounded-full bg-amber-400" />
-          <span className="w-full h-1 rounded-full bg-emerald-400" />
-          <span className="w-full h-1 rounded-full bg-sky-400" />
-        </div>
-        {/* Contact silhouette */}
-        <div className="flex flex-col items-center justify-center -translate-x-0.5">
-          <div className="w-3.5 h-3.5 rounded-full bg-stone-100 shadow-xs mb-0.5" />
-          <div className="w-6 h-3 rounded-t-full bg-stone-100 shadow-xs" />
-        </div>
-      </div>
-    </MacSquircle>
-  </div>
-);
-
-const MobilePhotoIcon: React.FC<{ className?: string }> = ({ className = 'w-full h-full' }) => (
-  <div className={`w-full h-full ${className}`}>
-    <MacSquircle gradient="from-[#FFFFFF] to-[#F1F5F9]">
-      <div className="w-[82%] h-[82%] rounded-[20%] overflow-hidden bg-gradient-to-b from-sky-400 via-rose-300 to-amber-200 relative flex flex-col justify-between shadow-xs border border-black/10">
-        {/* Sun */}
-        <div className="absolute top-1 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-100/90 shadow-xs" />
-        {/* Scenic Mountains */}
-        <div className="w-full h-full flex items-end">
-          <svg viewBox="0 0 50 28" className="w-full h-5 fill-indigo-800/85">
-            <polygon points="0,28 14,10 28,28" />
-            <polygon points="18,28 34,6 50,28" fill="#3730A3" />
-          </svg>
-        </div>
-        {/* JPG Badge at bottom right */}
-        <span className="absolute bottom-0.5 right-1 text-[6.5px] font-extrabold text-white/95 drop-shadow-xs tracking-tight">
-          JPG
-        </span>
-      </div>
-    </MacSquircle>
-  </div>
-);
 
 export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
   onOpenApp,
@@ -173,24 +114,24 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
     {
       id: 'contact',
       label: 'Contact',
-      icon: MobileContactsIcon,
+      icon: MacContactsIcon,
     },
     {
       id: 'photo',
       label: 'My Picture',
-      icon: MobilePhotoIcon,
+      icon: MacPhotosIcon,
     },
     {
       id: 'github',
       label: 'GitHub',
-      icon: MobileGithubIcon,
+      icon: MacGithubIcon,
       isExternal: true,
       externalUrl: 'https://github.com/bhoomi2310',
     },
     {
       id: 'linkedin',
       label: 'LinkedIn',
-      icon: MobileLinkedinIcon,
+      icon: MacLinkedinIcon,
       isExternal: true,
       externalUrl: 'https://www.linkedin.com/in/bhoomi23/',
     },
@@ -233,7 +174,7 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
             <img
               src="/profile.jpg"
               alt={profileData.name}
-              className="w-13 h-13 sm:w-16 sm:h-16 rounded-full mx-auto object-cover border-2 border-white/80 dark:border-slate-800 shadow-md"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full mx-auto object-cover border-2 border-white/80 dark:border-slate-800 shadow-md"
             />
             <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
           </div>
@@ -262,15 +203,15 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
               <button
                 key={app.id}
                 onClick={() => handleAppClick(app)}
-                className="flex flex-col items-center gap-1 group focus:outline-none"
+                className="flex flex-col items-center group focus:outline-none"
               >
-                <div className="w-12 h-12 sm:w-14 sm:h-14 relative active:scale-90 transition-transform flex-shrink-0">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 relative active:scale-90 transition-transform flex-shrink-0">
                   {app.badge && (
-                    <span className="absolute -top-1 -right-1 px-1.5 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
+                    <span className="absolute top-0 right-0 px-1.5 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
                       {app.badge}
                     </span>
                   )}
-                  <div className="w-full h-full drop-shadow-[0_2px_5px_rgba(0,0,0,0.22)]">
+                  <div className="w-full h-full">
                     <Icon className="w-full h-full" />
                   </div>
                 </div>
@@ -286,37 +227,37 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
 
       {/* Bottom Sticky Quick Dock (hidden in landscape to maximize vertical view) */}
       <div className="fixed bottom-3 left-4 right-4 z-40 max-w-xs sm:max-w-sm mx-auto landscape:hidden pb-[env(safe-area-inset-bottom,0px)]">
-        <div className="mac-dock-glass p-2 sm:p-2.5 rounded-2xl sm:rounded-3xl flex items-center justify-around shadow-2xl border border-white/30 dark:border-white/10">
+        <div className="mac-dock-glass p-2 rounded-[26px] flex items-center justify-around">
           <button
             onClick={() => onOpenApp('about')}
-            className="w-10 h-10 sm:w-11 sm:h-11 active:scale-90 transition-transform drop-shadow-md"
+            className="w-[52px] h-[52px] active:scale-90 transition-transform"
             aria-label="About Me"
           >
             <MacFinderIcon className="w-full h-full" />
           </button>
           <button
             onClick={() => onOpenApp('projects')}
-            className="w-10 h-10 sm:w-11 sm:h-11 active:scale-90 transition-transform drop-shadow-md relative"
+            className="w-[52px] h-[52px] active:scale-90 transition-transform relative"
             aria-label="Projects"
           >
             <MacSafariIcon className="w-full h-full" />
-            <span className="absolute -top-1 -right-1 px-1.5 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
+            <span className="absolute top-0 right-0 px-1.5 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
               7
             </span>
           </button>
           <button
             onClick={() => onOpenApp('chat')}
-            className="w-10 h-10 sm:w-11 sm:h-11 active:scale-90 transition-transform drop-shadow-md relative"
+            className="w-[52px] h-[52px] active:scale-90 transition-transform relative"
             aria-label="Ask AI"
           >
             <MacMessagesIcon className="w-full h-full" />
-            <span className="absolute -top-1 -right-1 px-1 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
+            <span className="absolute top-0 right-0 px-1 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
               AI
             </span>
           </button>
           <button
             onClick={() => onOpenApp('mail')}
-            className="w-10 h-10 sm:w-11 sm:h-11 active:scale-90 transition-transform drop-shadow-md"
+            className="w-[52px] h-[52px] active:scale-90 transition-transform"
             aria-label="Mail"
           >
             <MacMailIcon className="w-full h-full" />
