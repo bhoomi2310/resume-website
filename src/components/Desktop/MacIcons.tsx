@@ -10,7 +10,6 @@ import folderImg from '../../assets/icons/folder.webp';
 import mailImg from '../../assets/icons/mail.webp';
 import messagesImg from '../../assets/icons/messages.webp';
 import musicImg from '../../assets/icons/music.webp';
-import photoImg from '../../assets/icons/photo.webp';
 import photosImg from '../../assets/icons/photos.webp';
 import previewImg from '../../assets/icons/preview.webp';
 import resumeImg from '../../assets/icons/resume.webp';
@@ -68,7 +67,6 @@ export const MacLinkedinIcon = tileIcon(FaLinkedinIn, 'from-[#2487E0] to-[#0A5CB
 // Desktop files (Quick Look style thumbnails)
 export const MacAboutFileIcon = imageIcon(aboutImg);
 export const MacResumeFileIcon = imageIcon(resumeImg);
-export const MacPhotoFileIcon = imageIcon(photoImg);
 export const MacContactFileIcon = imageIcon(vcardImg);
 
 // Folder with a symbol pressed into the front, like the system Documents folder

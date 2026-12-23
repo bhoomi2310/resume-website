@@ -5,10 +5,9 @@ import {
   MacDesktopFolder,
   MacAboutFileIcon,
   MacContactFileIcon,
-  MacPhotoFileIcon,
   MacResumeFileIcon,
 } from './MacIcons';
-import { Cpu, Code2 } from 'lucide-react';
+import { Cpu, Code2, Trophy } from 'lucide-react';
 
 interface DesktopIconsProps {
   onOpenApp: (id: WindowId) => void;
@@ -73,12 +72,16 @@ export const DesktopIcons: React.FC<DesktopIconsProps> = ({ onOpenApp }) => {
         />
       ),
     },
-    // Lower Right: my picture (thumbnail of the actual photo)
+    // Lower Right: achievements (system folder with trophy symbol)
     {
-      id: 'photo',
-      label: 'my picture',
+      id: 'certifications',
+      label: 'achievements',
       position: { top: '62%', right: '13%' },
-      icon: <MacPhotoFileIcon />,
+      icon: (
+        <MacDesktopFolder
+          badge={<Trophy className="w-6 h-6" strokeWidth={2.4} />}
+        />
+      ),
     },
   ];
 
