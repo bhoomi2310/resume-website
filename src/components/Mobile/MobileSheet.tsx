@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronDown } from 'lucide-react';
+import { X } from 'lucide-react';
 import { WindowId } from '../../types';
 
 interface MobileSheetProps {
@@ -44,21 +44,15 @@ export const MobileSheet: React.FC<MobileSheetProps> = ({
               <div className="w-9 h-[5px] rounded-full bg-black/20 dark:bg-white/25 mb-3" />
 
               <div className="w-full flex items-center justify-between">
-                <button
-                  onClick={onClose}
-                  className="p-1 rounded-full text-gray-500 hover:text-black dark:hover:text-white"
-                  aria-label="Close"
-                >
-                  <ChevronDown className="w-5 h-5 text-black/60 dark:text-white/70" />
-                </button>
-
+                {/* Balances the close button so the title stays centred */}
+                <span className="w-7 flex-shrink-0" />
                 <h2 className="font-bold text-[15px] text-black/85 dark:text-white/90 truncate px-2">
                   {title}
                 </h2>
 
                 <button
                   onClick={onClose}
-                  className="w-7 h-7 rounded-full bg-black/[0.07] dark:bg-white/[0.12] flex items-center justify-center text-black/60 dark:text-white/70"
+                  className="w-7 h-7 flex-shrink-0 rounded-full bg-black/[0.07] dark:bg-white/[0.12] flex items-center justify-center text-black/60 dark:text-white/70"
                   aria-label="Close"
                 >
                   <X className="w-4 h-4" />

@@ -1,6 +1,5 @@
 import React, { useId } from 'react';
 import notesImg from '../../assets/icons/notes.webp';
-import shortcutsImg from '../../assets/icons/shortcuts.webp';
 
 // Icons for apps that exist on iPhone and iPad but have no counterpart on the desktop
 // side of the site. Same 86% grid as MacIcons.
@@ -14,7 +13,6 @@ const image = (src: string): React.FC<IconProps> => ({ className }) => (
 );
 
 export const NotesIcon = image(notesImg);
-export const ShortcutsIcon = image(shortcutsImg);
 
 // Shows today's date, as the real Calendar icon does
 export const CalendarIcon: React.FC<IconProps> = ({ className }) => {

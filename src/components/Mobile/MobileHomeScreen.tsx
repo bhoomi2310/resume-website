@@ -14,8 +14,9 @@ import {
   MacMusicIcon,
   MacPhotosIcon,
   MacSafariIcon,
+  MacTerminalIcon,
 } from '../Desktop/MacIcons';
-import { CalendarIcon, FilesIcon, NotesIcon, ShortcutsIcon } from './IosIcons';
+import { CalendarIcon, FilesIcon, NotesIcon } from './IosIcons';
 import {
   AchievementsWidget,
   CalendarWidget,
@@ -47,7 +48,7 @@ interface App {
 const firstPageApps: App[] = [
   { label: 'About Me', icon: NotesIcon, window: 'about' },
   { label: 'Experience', icon: CalendarIcon, window: 'experience' },
-  { label: 'Skills', icon: ShortcutsIcon, window: 'skills' },
+  { label: 'Skills', icon: MacTerminalIcon, window: 'skills' },
   { label: 'Education', icon: MacBooksIcon, window: 'education' },
   { label: 'Achievements', icon: MacAppStoreIcon, window: 'certifications' },
   { label: 'Contact', icon: MacContactsIcon, window: 'contact' },
@@ -179,7 +180,7 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({ onOpenApp, i
           <div className={`flex flex-col ${gap}`}>
             <div className="grid grid-cols-2 gap-4">
               <ClockWidget now={now} />
-              <CalendarWidget now={now} onOpenApp={onOpenApp} />
+              <CalendarWidget now={now} />
             </div>
             <AchievementsWidget onOpenApp={onOpenApp} />
           </div>

@@ -162,26 +162,16 @@ export const ClockWidget: React.FC<{ now: Date }> = ({ now }) => {
   );
 };
 
-const current = experiencesData.filter((e) => e.period.endsWith('Present')).slice(0, 2);
-
-// Today's date, with what is going on right now as the day's events
-export const CalendarWidget: React.FC<{ now: Date; onOpenApp: OpenApp }> = ({ now, onOpenApp }) => (
+export const CalendarWidget: React.FC<{ now: Date }> = ({ now }) => (
   <Widget name="Calendar">
-    <button onClick={() => onOpenApp('experience', current[0]?.id)} className={`${frame} ${press} ${focusRing}`}>
-      <span className="absolute inset-0 p-3.5 short:p-2.5 landscape:p-2.5 flex flex-col">
-        <span className="text-[11px] leading-none font-semibold text-[#E0281E] dark:text-[#FF6961]">
-          {now.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
-        </span>
-        <span className="mt-0.5 text-[32px] short:text-[26px] landscape:text-[26px] leading-none tracking-tight">{now.getDate()}</span>
-        <span className="mt-auto space-y-1.5 short:space-y-1 landscape:space-y-1">
-          {current.map((e, i) => (
-            <span key={e.id} className={`${i ? 'short:hidden landscape:hidden' : ''} block pl-2 border-l-[3px] border-[#0A84FF]`}>
-              <span className="block text-[11px] leading-[1.15] font-semibold truncate">{e.role}</span>
-              <span className={`block text-[11px] leading-[1.15] truncate ${muted}`}>{e.company}</span>
-            </span>
-          ))}
-        </span>
+    <div className={`${frame} flex flex-col items-center justify-center`}>
+      <span className="text-[13px] leading-none font-semibold text-[#E0281E] dark:text-[#FF6961]">
+        {now.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
       </span>
-    </button>
+      <span className="mt-1 text-[68px] short:text-[52px] landscape:text-[52px] leading-none font-light tracking-tight">{now.getDate()}</span>
+      <span className={`mt-1 text-[13px] leading-none font-medium ${muted}`}>
+        {now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+      </span>
+    </div>
   </Widget>
 );
