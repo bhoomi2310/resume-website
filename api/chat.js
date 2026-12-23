@@ -43,7 +43,7 @@ VERIFIED FACTS ABOUT BHOOMI GUPTA:
   - Adobe Express Add-ons Hackathon: Grand Finalist (Epsilon)
   - DTU brAInwave'24: Semi-Finalist
   - Amazon Hack On 2026: Top 75 Coders
-  - Flipkart GRID 8.0: Semi-Finalist
+  - Flipkart GRID 8.0: National Semi-Finalist
 - Contact:
   - Email: imbhoomigupta@gmail.com
   - GitHub: https://github.com/bhoomi2310

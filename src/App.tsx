@@ -272,6 +272,15 @@ export default function App() {
     }
   };
 
+  const closeAllWindows = () => {
+    setWindows((prev) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([id, win]) => [id, { ...win, isOpen: false, isMinimized: false, isMaximized: false }])
+      ) as Record<WindowId, WindowState>
+    );
+    setFocusedWindowId(null);
+  };
+
   const minimizeWindow = (id: WindowId) => {
     setWindows((prev) => ({
       ...prev,
@@ -371,6 +380,8 @@ export default function App() {
             isDark={isDark}
             onToggleTheme={toggleTheme}
             onOpenApp={openApp}
+            openCount={openWindowIds.length}
+            onCloseAll={closeAllWindows}
           />
 
           {/* Desktop Icons */}

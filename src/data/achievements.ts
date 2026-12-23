@@ -1,10 +1,15 @@
+import adobeCertificate from '../assets/certificates/adobe-express.webp';
+import dtuCertificate from '../assets/certificates/dtu-brainwave.webp';
+import flipkartCertificate from '../assets/certificates/flipkart-grid.webp';
+
 export interface AchievementItem {
   id: string;
   title: string;
   organization: string;
   projectOrNote?: string;
   type: string;
-  year?: string;
+  date?: string;
+  certificate?: string;
   badge: string;
   link?: string;
 }
@@ -17,6 +22,8 @@ export const achievementsData: AchievementItem[] = [
     projectOrNote: "Built Epsilon, an AI add-on for real-time brand compliance scoring and automated design correction in Adobe Express.",
     type: "Hackathon",
     badge: "Grand Finalist",
+    date: "2026",
+    certificate: adobeCertificate,
     link: "https://github.com/bhoomi2310/Epsilon"
   },
   {
@@ -24,6 +31,8 @@ export const achievementsData: AchievementItem[] = [
     title: "Semi-Finalist",
     organization: "DTU brAInwave'24",
     type: "AI Hackathon",
+    date: "25 to 26 October 2024",
+    certificate: dtuCertificate,
     badge: "Semi-Finalist"
   },
   {
@@ -36,10 +45,12 @@ export const achievementsData: AchievementItem[] = [
   },
   {
     id: "flipkart-grid",
-    title: "Semi-Finalist",
+    title: "National Semi-Finalist",
     organization: "Flipkart GRID 8.0",
     projectOrNote: "Advanced through national competitive problem-solving and algorithmic rounds.",
     type: "Engineering Challenge",
+    date: "September 2026",
+    certificate: flipkartCertificate,
     badge: "Semi-Finalist"
   }
 ];

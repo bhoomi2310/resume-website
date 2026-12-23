@@ -7,6 +7,8 @@ interface MenuBarProps {
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenApp: (id: any) => void;
+  openCount: number;
+  onCloseAll: () => void;
 }
 
 export const MenuBar: React.FC<MenuBarProps> = ({
@@ -14,6 +16,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   isDark,
   onToggleTheme,
   onOpenApp,
+  openCount,
+  onCloseAll,
 }) => {
   const [timeStr, setTimeStr] = useState<string>("");
   const [dateStr, setDateStr] = useState<string>("");
@@ -42,7 +46,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   }, []);
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-7 z-50 mac-menu-glass flex items-center justify-between px-3 text-[13px] text-black/85 dark:text-white/95 select-none font-medium">
+    <header className="fixed top-0 left-0 right-0 h-7 z-50 mac-menu-glass flex items-center justify-between px-3 text-[13px] text-black/85 dark:text-white/95 select-none font-medium whitespace-nowrap">
       {/* Left side: Logo, Name, Active App, Menu items */}
       <div className="flex items-center gap-4">
         {/* Apple Logo with menu dropdown */}
@@ -98,6 +102,16 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                 </button>
                 <div className="my-1 mx-2.5 border-t border-slate-200/60 dark:border-slate-700/50" />
                 <button
+                  disabled={openCount === 0}
+                  onClick={() => {
+                    onCloseAll();
+                    setIsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white text-[13px] disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  Close All Windows
+                </button>
+                <button
                   onClick={() => {
                     window.location.reload();
                   }}
@@ -117,7 +131,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         </span>
 
         {/* Standard macOS Menu Items */}
-        <nav className="hidden md:flex items-center gap-4">
+        <nav className="hidden lg:flex items-center gap-4">
           <button onClick={() => onOpenApp('projects')} className="hover:opacity-70">
             Projects
           </button>
@@ -138,6 +152,16 @@ export const MenuBar: React.FC<MenuBarProps> = ({
 
       {/* Right side: Flavor controls & Live clock */}
       <div className="flex items-center gap-3">
+        {openCount > 0 && (
+          <button
+            onClick={onCloseAll}
+            title={`Close ${openCount} open ${openCount === 1 ? 'window' : 'windows'}`}
+            className="h-5 px-2 rounded bg-black/10 hover:bg-black/20 dark:bg-white/15 dark:hover:bg-white/25 text-[12px] whitespace-nowrap"
+          >
+            Close all
+          </button>
+        )}
+
         {/* Theme toggle */}
         <button
           onClick={onToggleTheme}

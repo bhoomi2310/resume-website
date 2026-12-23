@@ -101,7 +101,7 @@ export const ChatbotWindow: React.FC = () => {
 
     // 9. Achievements & Hackathons
     if (q.includes('achievement') || q.includes('award') || q.includes('hackathon') || q.includes('rank') || q.includes('win') || q.includes('contest')) {
-      return "Her key achievements include Grand Finalist in Adobe Express Add-ons Hackathon (Epsilon), Semi-Finalist in DTU brAInwave'24, Top 75 Coders in Amazon Hack On 2026, and Semi-Finalist in Flipkart GRID 8.0.";
+      return "Her key achievements include Grand Finalist in Adobe Express Add-ons Hackathon (Epsilon), Semi-Finalist in DTU brAInwave'24, Top 75 Coders in Amazon Hack On 2026, and National Semi-Finalist in Flipkart GRID 8.0.";
     }
 
     // 10. Target Roles & Hiring

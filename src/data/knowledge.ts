@@ -78,7 +78,7 @@ ACHIEVEMENTS:
 - Adobe Express Add-ons Hackathon: Grand Finalist (Epsilon)
 - DTU brAInwave'24: Semi-Finalist
 - Amazon Hack On 2026: Top 75 coders
-- Flipkart GRID 8.0: Semi-Finalist
+- Flipkart GRID 8.0: National Semi-Finalist
 
 CONTACT:
 - Email: imbhoomigupta@gmail.com
