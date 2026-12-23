@@ -1,23 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { experiencesData, ExperienceItem } from '../../data/experience';
-import genpactLogo from '../../assets/genpact.webp';
-import ritesLogo from '../../assets/rites.webp';
-import debuggingLogo from '../../assets/debugging.png';
-import ieeeLogo from '../../assets/ieee.png';
-import tedxLogo from '../../assets/tedx.png';
-import intagliosLogo from '../../assets/intaglios.png';
-import spaceconLogo from '../../assets/spacecon.png';
+import { experienceLogos } from '../../data/experienceLogos';
 import { mac } from '../UI/mac';
-
-const logos: Record<string, string> = {
-  genpact: genpactLogo,
-  rites: ritesLogo,
-  'debugging-society': debuggingLogo,
-  'ieee-nsut': ieeeLogo,
-  'tedx-nsut': tedxLogo,
-  intaglios: intagliosLogo,
-  spacecon: spaceconLogo,
-};
 
 const groups = [
   { label: 'Internships', items: experiencesData.filter((e) => e.category === 'internship') },
@@ -42,18 +26,30 @@ const years = Array.from({ length: Math.floor(end / 12) - Math.floor(start / 12)
   .filter((year) => year * 12 >= start && year * 12 < end);
 
 const Logo: React.FC<{ item: ExperienceItem; className: string }> = ({ item, className }) =>
-  logos[item.id] ? (
-    <img src={logos[item.id]} alt="" draggable={false} className={`object-cover ring-1 ring-black/10 dark:ring-white/15 ${className}`} />
+  experienceLogos[item.id] ? (
+    <img src={experienceLogos[item.id]} alt="" draggable={false} className={`object-cover ring-1 ring-black/10 dark:ring-white/15 ${className}`} />
   ) : (
     <span className={`grid place-items-center bg-[#8A5C36] text-white font-bold ${className}`}>{item.company[0]}</span>
   );
 
-export const ExperienceWindow: React.FC = () => {
-  const [selectedId, setSelectedId] = useState(experiencesData[0].id);
+/** openId: the role to show first, when a widget or search result asked for one */
+export const ExperienceWindow: React.FC<{ openId?: string | null }> = ({ openId }) => {
+  const [selectedId, setSelectedId] = useState(openId ?? experiencesData[0].id);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!openId) return;
+    setSelectedId(openId);
+    // The phone list shows every role, so scroll to the right one
+    const body = rootRef.current?.parentElement;
+    const role = rootRef.current?.querySelector(`[data-role="${openId}"]`);
+    if (body && role) body.scrollTop += role.getBoundingClientRect().top - body.getBoundingClientRect().top;
+  }, [openId]);
+
   const selected = experiencesData.find((e) => e.id === selectedId) ?? experiencesData[0];
 
   return (
-    <div className={`wmd:h-full wmd:flex ${mac.window}`}>
+    <div ref={rootRef} className={`wmd:h-full wmd:flex ${mac.window}`}>
       <nav aria-label="Roles" className={`hidden wmd:block w-[250px] flex-shrink-0 overflow-y-auto p-2.5 ${mac.sidebar}`}>
         {groups.map((group) => (
           <div key={group.label} className="mb-3">
@@ -88,7 +84,7 @@ export const ExperienceWindow: React.FC = () => {
       </div>
       <div className="wmd:hidden px-5 divide-y divide-black/10 dark:divide-white/10">
         {experiencesData.map((item) => (
-          <div key={item.id} className="py-6">
+          <div key={item.id} data-role={item.id} className="py-6">
             <RoleDetail item={item} />
           </div>
         ))}

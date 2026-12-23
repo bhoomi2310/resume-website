@@ -81,7 +81,7 @@ const buildEntries = ({ onOpenApp, onQuickView, onToggleTheme }: SpotlightProps)
     })),
     ...experiencesData.map((e) => ({
       id: `experience-${e.id}`, title: e.company, detail: e.role, icon: MacBriefcaseIcon,
-      keywords: (e.skills ?? []).join(' '), run: () => onOpenApp('experience'),
+      keywords: (e.skills ?? []).join(' '), run: () => onOpenApp('experience', e.id),
     })),
     ...achievementsData.map((a) => ({
       id: `achievement-${a.id}`, title: a.organization, detail: a.title, icon: MacAppStoreIcon,

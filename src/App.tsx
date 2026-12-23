@@ -199,6 +199,7 @@ export default function App() {
   });
   const [focusedWindowId, setFocusedWindowId] = useState<WindowId | null>(isPhoneViewport() ? null : initialRoute.window);
   const [openProjectId, setOpenProjectId] = useState<string | null>(initialRoute.projectId);
+  const [openRoleId, setOpenRoleId] = useState<string | null>(null);
   const [isQuickView, setIsQuickView] = useState(initialRoute.quickView);
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
   // Opening something adds a Back step; closing or refocusing only updates the address
@@ -252,13 +253,15 @@ export default function App() {
     });
   };
 
-  // projectId: a project's page, null for the project list, undefined to leave it as it was
-  const openApp = (id: WindowId, projectId?: string | null) => {
+  // itemId: a role in Experience, or a project's page. For projects, null means the list
+  // and undefined leaves it as it was.
+  const openApp = (id: WindowId, itemId?: string | null) => {
+    if (id === 'experience') setOpenRoleId(itemId ?? null);
     shouldPush.current = true;
     setIsQuickView(false);
     if (id === 'projects') {
       const alreadyOpen = !isMobile && windows.projects.isOpen;
-      setOpenProjectId(projectId !== undefined ? projectId : alreadyOpen ? openProjectId : null);
+      setOpenProjectId(itemId !== undefined ? itemId : alreadyOpen ? openProjectId : null);
     }
 
     if (isMobile) {
@@ -431,7 +434,7 @@ export default function App() {
       case 'projects':
         return <ProjectsWindow openId={openProjectId} onOpen={openProject} />;
       case 'experience':
-        return <ExperienceWindow />;
+        return <ExperienceWindow openId={openRoleId} />;
       case 'skills':
         return <SkillsWindow onOpenApp={openApp} />;
       case 'education':
