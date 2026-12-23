@@ -65,7 +65,7 @@ const Prompt = () => (
 
 const APPS: Record<string, WindowId> = {
   about: 'about', projects: 'projects', experience: 'experience', education: 'education', achievements: 'certifications',
-  contact: 'contact', resume: 'resume', mail: 'mail', chat: 'chat', music: 'music', photo: 'photo',
+  contact: 'contact', resume: 'resume', mail: 'mail', chat: 'chat', music: 'music', photo: 'photo', trash: 'trash',
 };
 
 interface Entry {

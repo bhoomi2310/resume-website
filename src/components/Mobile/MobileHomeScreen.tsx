@@ -3,8 +3,7 @@ import {
   Sun,
   Moon,
   Wifi,
-  Battery,
-} from 'lucide-react';
+  Battery, Search } from 'lucide-react';
 import { profileData } from '../../data/profile';
 import { WindowId } from '../../types';
 import {
@@ -28,6 +27,8 @@ interface MobileHomeScreenProps {
   onOpenApp: (id: WindowId) => void;
   isDark: boolean;
   onToggleTheme: () => void;
+  onQuickView: () => void;
+  onSearch: () => void;
 }
 
 interface AppIconConfig {
@@ -43,6 +44,8 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
   onOpenApp,
   isDark,
   onToggleTheme,
+  onQuickView,
+  onSearch,
 }) => {
   const [timeStr, setTimeStr] = useState('');
 
@@ -151,6 +154,13 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
       <div className="flex items-center justify-between text-xs font-semibold px-2 py-1 text-slate-800 dark:text-slate-100 select-none flex-shrink-0">
         <span>{timeStr || '9:41 AM'}</span>
         <div className="flex items-center gap-2">
+          <button
+            onClick={onSearch}
+            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10"
+            aria-label="Search"
+          >
+            <Search className="w-4 h-4" strokeWidth={2.4} />
+          </button>
           <Wifi className="w-4 h-4" />
           <button
             onClick={onToggleTheme}
@@ -193,6 +203,12 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
             <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
             <span>Tap any app to explore my info</span>
           </div>
+          <button
+            onClick={onQuickView}
+            className="ml-1.5 landscape:ml-0 px-3 py-1 rounded-full bg-[#0A6CFF] text-white text-[11px] font-semibold active:scale-95 transition-transform"
+          >
+            Quick view
+          </button>
         </div>
 
         {/* App Grid (4 cols in portrait, 7 cols in landscape) */}

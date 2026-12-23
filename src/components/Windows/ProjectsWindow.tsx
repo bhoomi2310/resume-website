@@ -37,9 +37,13 @@ const Preview: React.FC<{ project: ProjectItem; sizes: string; className?: strin
 const previewFrame =
   'overflow-hidden rounded-[10px] ring-1 ring-black/10 dark:ring-white/15 shadow-[0_2px_10px_rgba(0,0,0,0.16)]';
 
-export const ProjectsWindow: React.FC = () => {
+interface ProjectsWindowProps {
+  openId: string | null;
+  onOpen: (id: string | null) => void;
+}
+
+export const ProjectsWindow: React.FC<ProjectsWindowProps> = ({ openId, onOpen }) => {
   const [query, setQuery] = useState('');
-  const [openId, setOpenId] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const openIndex = projectsData.findIndex((p) => p.id === openId);
@@ -56,7 +60,7 @@ export const ProjectsWindow: React.FC = () => {
       {/* Safari toolbar */}
       <div className="sticky top-0 z-10 h-12 px-3 grid grid-cols-[1fr_minmax(0,26rem)_1fr] items-center gap-2 bg-[#F6F6F6] dark:bg-[#2A2A2C] border-b border-black/10 dark:border-black/40">
         <button
-          onClick={() => setOpenId(null)}
+          onClick={() => onOpen(null)}
           disabled={!project}
           className="justify-self-start h-8 pl-1 pr-2 rounded-md flex items-center text-[13px] hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none"
         >
@@ -90,10 +94,10 @@ export const ProjectsWindow: React.FC = () => {
           project={project}
           previous={projectsData[openIndex - 1]}
           next={projectsData[openIndex + 1]}
-          onOpen={setOpenId}
+          onOpen={onOpen}
         />
       ) : (
-        <StartPage projects={results} query={query} onOpen={setOpenId} />
+        <StartPage projects={results} query={query} onOpen={onOpen} />
       )}
     </div>
   );

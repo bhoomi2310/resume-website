@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MenuBar } from './components/Desktop/MenuBar';
 import { DesktopGreeting } from './components/Desktop/DesktopGreeting';
 import { DesktopIcons } from './components/Desktop/DesktopIcons';
@@ -18,6 +18,7 @@ import { MailWindow } from './components/Windows/MailWindow';
 import { ChatbotWindow } from './components/Windows/ChatbotWindow';
 import { MusicBoxWindow } from './components/Windows/MusicBoxWindow';
 import { PhotoViewerWindow } from './components/Windows/PhotoViewerWindow';
+import { TrashWindow } from './components/Windows/TrashWindow';
 
 // Mobile
 import { MobileHomeScreen } from './components/Mobile/MobileHomeScreen';
@@ -26,6 +27,9 @@ import { MobileSheet } from './components/Mobile/MobileSheet';
 // Boot Loader
 import { MacHelloLoader } from './components/Desktop/MacHelloLoader';
 
+import { QuickView } from './components/QuickView';
+import { Spotlight } from './components/Spotlight';
+import { parseRoute, routeHash } from './lib/route';
 import { WindowId, WindowState } from './types';
 
 const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
@@ -149,6 +153,16 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     defaultPosition: { x: 260, y: 56 },
     defaultSize: { width: 680, height: 580 },
   },
+  trash: {
+    id: 'trash',
+    title: 'Trash',
+    isOpen: false,
+    isMinimized: false,
+    isMaximized: false,
+    zIndex: 22,
+    defaultPosition: { x: 420, y: 130 },
+    defaultSize: { width: 560, height: 400 },
+  },
 };
 
 // Name of the Mac app each window stands in for, shown in the menu bar
@@ -165,26 +179,40 @@ const APP_NAMES: Record<WindowId, string> = {
   chat: 'Messages',
   music: 'Music',
   photo: 'Photos',
+  trash: 'Finder',
+};
+
+// Phone portrait (<768px wide) or phone landscape (touch device at most 520px tall)
+const isPhoneViewport = () => {
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  return window.innerWidth < 768 || (isTouch && window.innerHeight <= 520);
 };
 
 export default function App() {
-  const [windows, setWindows] = useState<Record<WindowId, WindowState>>(INITIAL_WINDOWS);
-  const [focusedWindowId, setFocusedWindowId] = useState<WindowId | null>(null);
+  // A shared link opens straight into its section
+  const [initialRoute] = useState(() => parseRoute(window.location.hash));
+  const [windows, setWindows] = useState<Record<WindowId, WindowState>>(() => {
+    const id = initialRoute.window;
+    return id && !isPhoneViewport()
+      ? { ...INITIAL_WINDOWS, [id]: { ...INITIAL_WINDOWS[id], isOpen: true, zIndex: 25 } }
+      : INITIAL_WINDOWS;
+  });
+  const [focusedWindowId, setFocusedWindowId] = useState<WindowId | null>(isPhoneViewport() ? null : initialRoute.window);
+  const [openProjectId, setOpenProjectId] = useState<string | null>(initialRoute.projectId);
+  const [isQuickView, setIsQuickView] = useState(initialRoute.quickView);
+  const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
+  // Opening something adds a Back step; closing or refocusing only updates the address
+  const shouldPush = useRef(false);
   const [topZIndex, setTopZIndex] = useState(25);
   const [isDark, setIsDark] = useState<boolean>(() => {
     return localStorage.getItem('bhoomi_theme') === 'dark';
   });
-  const [isMobile, setIsMobile] = useState<boolean>(false);
-  const [mobileActiveSheet, setMobileActiveSheet] = useState<WindowId | null>(null);
+  const [isMobile, setIsMobile] = useState<boolean>(isPhoneViewport);
+  const [mobileActiveSheet, setMobileActiveSheet] = useState<WindowId | null>(isPhoneViewport() ? initialRoute.window : null);
 
   // Responsive check
   useEffect(() => {
-    const checkViewport = () => {
-      const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-      // Mobile portrait (<768px wide) OR mobile landscape (touch device with short screen height <= 520px)
-      setIsMobile(window.innerWidth < 768 || (isTouch && window.innerHeight <= 520));
-    };
-    checkViewport();
+    const checkViewport = () => setIsMobile(isPhoneViewport());
     window.addEventListener('resize', checkViewport);
     window.addEventListener('orientationchange', checkViewport);
     return () => {
@@ -224,27 +252,37 @@ export default function App() {
     });
   };
 
-  const openApp = (id: WindowId) => {
+  // projectId: a project's page, null for the project list, undefined to leave it as it was
+  const openApp = (id: WindowId, projectId?: string | null) => {
+    shouldPush.current = true;
+    setIsQuickView(false);
+    if (id === 'projects') {
+      const alreadyOpen = !isMobile && windows.projects.isOpen;
+      setOpenProjectId(projectId !== undefined ? projectId : alreadyOpen ? openProjectId : null);
+    }
+
     if (isMobile) {
       setMobileActiveSheet(id);
       return;
     }
 
-    setWindows((prev) => {
-      const nextZ = topZIndex + 1;
-      setTopZIndex(nextZ);
-      setFocusedWindowId(id);
+    const nextZ = topZIndex + 1;
+    setTopZIndex(nextZ);
+    setFocusedWindowId(id);
+    setWindows((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], isOpen: true, isMinimized: false, zIndex: nextZ },
+    }));
+  };
 
-      return {
-        ...prev,
-        [id]: {
-          ...prev[id],
-          isOpen: true,
-          isMinimized: false,
-          zIndex: nextZ,
-        },
-      };
-    });
+  const openProject = (projectId: string | null) => {
+    shouldPush.current = true;
+    setOpenProjectId(projectId);
+  };
+
+  const openQuickView = () => {
+    shouldPush.current = true;
+    setIsQuickView(true);
   };
 
   const closeWindow = (id: WindowId) => {
@@ -306,6 +344,56 @@ export default function App() {
     focusWindow(id);
   };
 
+  // Keep the address in step with what is on screen
+  useEffect(() => {
+    const hash = routeHash({
+      window: isMobile ? mobileActiveSheet : focusedWindowId,
+      projectId: openProjectId,
+      quickView: isQuickView,
+    });
+    if (hash !== window.location.hash) {
+      const url = hash || window.location.pathname + window.location.search;
+      window.history[shouldPush.current ? 'pushState' : 'replaceState'](null, '', url);
+    }
+    shouldPush.current = false;
+  });
+
+  // Back, Forward, or an address typed by hand
+  useEffect(() => {
+    const onPopState = () => {
+      const route = parseRoute(window.location.hash);
+      setIsSpotlightOpen(false);
+      setIsQuickView(route.quickView);
+      if (route.quickView) return;
+      if (!route.window) {
+        setMobileActiveSheet(null);
+        closeAllWindows();
+        return;
+      }
+      if (!isMobile && focusedWindowId && focusedWindowId !== route.window) closeWindow(focusedWindowId);
+      openApp(route.window, route.projectId);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  });
+
+  // Cmd+K or Ctrl+K searches from anywhere. Escape closes the top layer only, so it
+  // is caught here before the window underneath sees it.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSpotlightOpen((open) => !open);
+      } else if (e.key === 'Escape' && (isSpotlightOpen || isQuickView)) {
+        e.stopPropagation();
+        if (isSpotlightOpen) setIsSpotlightOpen(false);
+        else setIsQuickView(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [isSpotlightOpen, isQuickView]);
+
   const openWindowIds = (Object.keys(windows) as WindowId[]).filter(
     (key) => windows[key].isOpen
   );
@@ -319,7 +407,7 @@ export default function App() {
       case 'about':
         return <AboutWindow onOpenApp={openApp} />;
       case 'projects':
-        return <ProjectsWindow />;
+        return <ProjectsWindow openId={openProjectId} onOpen={openProject} />;
       case 'experience':
         return <ExperienceWindow />;
       case 'skills':
@@ -340,6 +428,8 @@ export default function App() {
         return <MusicBoxWindow />;
       case 'photo':
         return <PhotoViewerWindow />;
+      case 'trash':
+        return <TrashWindow />;
       default:
         return null;
     }
@@ -354,6 +444,8 @@ export default function App() {
       {/* macOS Iconic "hello" boot loading screen */}
       <MacHelloLoader />
 
+      {/* Own stacking context, so windows never rise above Quick view or Spotlight */}
+      <div className="absolute inset-0 isolate" {...(isQuickView ? { inert: '' } : {})}>
       {isMobile ? (
         /* Mobile Layout */
         <>
@@ -361,6 +453,8 @@ export default function App() {
             onOpenApp={openApp}
             isDark={isDark}
             onToggleTheme={toggleTheme}
+            onQuickView={openQuickView}
+            onSearch={() => setIsSpotlightOpen(true)}
           />
           <MobileSheet
             id={mobileActiveSheet}
@@ -382,13 +476,15 @@ export default function App() {
             onOpenApp={openApp}
             openCount={openWindowIds.length}
             onCloseAll={closeAllWindows}
+            onQuickView={openQuickView}
+            onSearch={() => setIsSpotlightOpen(true)}
           />
 
           {/* Desktop Icons */}
           <DesktopIcons onOpenApp={openApp} />
 
           {/* Desktop Greeting Widget */}
-          <DesktopGreeting onOpenApp={openApp} />
+          <DesktopGreeting onOpenApp={openApp} onQuickView={openQuickView} />
 
           {/* Render All Open Windows */}
           {(Object.keys(windows) as WindowId[]).map((id) => {
@@ -419,6 +515,18 @@ export default function App() {
           {/* Bottom Dock */}
           <Dock openWindows={openWindowIds} onOpenApp={openApp} />
         </>
+      )}
+      </div>
+
+      {isQuickView && <QuickView onClose={() => setIsQuickView(false)} onOpenApp={openApp} />}
+
+      {isSpotlightOpen && (
+        <Spotlight
+          onClose={() => setIsSpotlightOpen(false)}
+          onOpenApp={openApp}
+          onQuickView={openQuickView}
+          onToggleTheme={toggleTheme}
+        />
       )}
     </div>
   );

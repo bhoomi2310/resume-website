@@ -10,7 +10,8 @@ export type WindowId =
   | 'mail'
   | 'chat'
   | 'music'
-  | 'photo';
+  | 'photo'
+  | 'trash';
 
 export interface WindowState {
   id: WindowId;

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IoBatteryFull, IoMoon, IoSunny, IoVolumeMedium, IoWifi } from 'react-icons/io5';
+import { Search } from 'lucide-react';
+import { searchShortcut } from '../UI/mac';
 import { FaApple } from 'react-icons/fa';
 
 interface MenuBarProps {
@@ -9,6 +11,8 @@ interface MenuBarProps {
   onOpenApp: (id: any) => void;
   openCount: number;
   onCloseAll: () => void;
+  onQuickView: () => void;
+  onSearch: () => void;
 }
 
 export const MenuBar: React.FC<MenuBarProps> = ({
@@ -18,6 +22,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   onOpenApp,
   openCount,
   onCloseAll,
+  onQuickView,
+  onSearch,
 }) => {
   const [timeStr, setTimeStr] = useState<string>("");
   const [dateStr, setDateStr] = useState<string>("");
@@ -88,6 +94,25 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                 >
                   <span>View Resume</span>
                   <span className="text-[12px] opacity-50">⌘R</span>
+                </button>
+                <button
+                  onClick={() => {
+                    onQuickView();
+                    setIsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
+                >
+                  <span>Quick View</span>
+                </button>
+                <button
+                  onClick={() => {
+                    onSearch();
+                    setIsMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
+                >
+                  <span>Search</span>
+                  <span className="text-[12px] opacity-50">{searchShortcut}</span>
                 </button>
                 <div className="my-1 mx-2.5 border-t border-slate-200/60 dark:border-slate-700/50" />
                 <button
@@ -161,6 +186,16 @@ export const MenuBar: React.FC<MenuBarProps> = ({
             Close all
           </button>
         )}
+
+        {/* Spotlight */}
+        <button
+          onClick={onSearch}
+          className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/15 flex items-center"
+          title={`Search (${searchShortcut})`}
+          aria-label="Search"
+        >
+          <Search className="w-[15px] h-[15px]" strokeWidth={2.4} />
+        </button>
 
         {/* Theme toggle */}
         <button

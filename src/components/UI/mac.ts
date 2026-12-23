@@ -12,3 +12,5 @@ export const mac = {
     'h-8 px-3.5 rounded-lg bg-[#0A6CFF] hover:bg-[#005FE8] text-white text-[13px] font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1E1E20]',
   link: 'text-[#0060DF] dark:text-[#5AA5FF] hover:underline',
 };
+
+export const searchShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';

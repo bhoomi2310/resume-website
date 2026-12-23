@@ -1,15 +1,17 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, FileText, Bot, FolderGit2 } from 'lucide-react';
+import { ArrowDown, FileText, Bot, FolderGit2, ScrollText } from 'lucide-react';
 import { CoquetteBow } from '../UI/CoquetteBow';
+import { searchShortcut } from '../UI/mac';
 import { profileData } from '../../data/profile';
 import { WindowId } from '../../types';
 
 interface DesktopGreetingProps {
   onOpenApp: (id: WindowId) => void;
+  onQuickView: () => void;
 }
 
-export const DesktopGreeting: React.FC<DesktopGreetingProps> = ({ onOpenApp }) => {
+export const DesktopGreeting: React.FC<DesktopGreetingProps> = ({ onOpenApp, onQuickView }) => {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 px-4 pt-12 pb-24 select-none">
       <div className="max-w-2xl text-center pointer-events-auto flex flex-col items-center">
@@ -101,6 +103,16 @@ export const DesktopGreeting: React.FC<DesktopGreetingProps> = ({ onOpenApp }) =
             <FileText className="w-4 h-4 text-rose-500 group-hover:scale-110 transition-transform" />
             <span>Resume PDF</span>
           </button>
+
+          {/* Quick view - Pastel Lavender */}
+          <button
+            onClick={onQuickView}
+            title="Everything on one page"
+            className="px-4 py-2 rounded-full bg-white/80 dark:bg-slate-800/80 hover:bg-violet-50 dark:hover:bg-slate-700/80 border border-violet-200 dark:border-violet-800 text-xs sm:text-sm font-semibold text-violet-700 dark:text-violet-300 transition-all shadow-xs flex items-center gap-1.5 group"
+          >
+            <ScrollText className="w-4 h-4 text-violet-500 group-hover:scale-110 transition-transform" />
+            <span>Quick view</span>
+          </button>
         </motion.div>
 
         {/* Tip Note with Subtle Pointing Animation */}
@@ -112,7 +124,7 @@ export const DesktopGreeting: React.FC<DesktopGreetingProps> = ({ onOpenApp }) =
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-xs text-xs text-slate-700 dark:text-slate-300 font-medium">
             <span className="w-2 h-2 rounded-full bg-sky-500" />
-            <span>{profileData.hint}</span>
+            <span>{profileData.hint}, or press {searchShortcut} to search.</span>
           </div>
 
           <motion.div

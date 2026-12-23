@@ -23,7 +23,7 @@ interface DockProps {
 }
 
 interface DockItemConfig {
-  id: WindowId | 'github' | 'linkedin' | 'trash';
+  id: WindowId | 'github' | 'linkedin';
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   isExternal?: boolean;
@@ -144,9 +144,7 @@ const DockIconItem: React.FC<DockIconItemProps> = ({
   const reduceMotion = useReducedMotion();
 
   const handleClick = () => {
-    if (item.id === 'trash') {
-      alert("The Trash is full of bugs I already fixed.");
-    } else if (item.isExternal && item.externalUrl) {
+    if (item.isExternal && item.externalUrl) {
       window.open(item.externalUrl, '_blank', 'noopener,noreferrer');
     } else {
       if (!isOpen && !reduceMotion) {

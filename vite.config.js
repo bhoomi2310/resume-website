@@ -1,9 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// Link previews need full addresses. Vercel provides the production domain at build time.
+const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'bhoomi-gupta.vercel.app'}`;
+
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'site-url',
+      transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE_URL%', siteUrl) },
+    },
     {
       name: 'api-internal-middleware',
       configureServer(server) {

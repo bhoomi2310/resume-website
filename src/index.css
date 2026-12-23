@@ -112,7 +112,7 @@
 /* Official macOS Dynamic Wallpapers (4K Ultra-HD) */
 .wallpaper-light {
   background-color: #E27BBA;
-  background-image: url('/wallpaper-light.jpg?v=4');
+  background-image: url('/wallpaper-light.webp');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -120,10 +120,16 @@
 
 .wallpaper-dark {
   background-color: #1A1344;
-  background-image: url('/wallpaper-dark.jpg?v=4');
+  background-image: url('/wallpaper-dark.webp');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
+}
+
+/* Screens up to 1440px wide at 1x, and phones, get the lighter 1920px version */
+@media (max-width: 767px), (max-width: 1440px) and (max-resolution: 1.4dppx) {
+  .wallpaper-light { background-image: url('/wallpaper-light-small.webp'); }
+  .wallpaper-dark { background-image: url('/wallpaper-dark-small.webp'); }
 }
 
 /* Reduced motion accessibility */
