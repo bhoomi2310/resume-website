@@ -36,12 +36,12 @@ export const MobileSheet: React.FC<MobileSheetProps> = ({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-            className="relative w-full h-[92dvh] max-w-2xl mx-auto mac-glass rounded-t-3xl flex flex-col overflow-hidden shadow-2xl border-t border-[#C9B3F5]/40"
+            className="relative w-full h-[92dvh] max-w-2xl mx-auto bg-white dark:bg-[#1E1E20] rounded-t-[22px] flex flex-col overflow-hidden shadow-2xl"
           >
             {/* Top Sheet Drag/Header Bar */}
-            <div className="pt-3 pb-2 px-5 flex flex-col items-center border-b border-[#C9B3F5]/30 dark:border-[#9B6DFF]/20 bg-white/40 dark:bg-[#1E1030]/60 flex-shrink-0">
+            <div className="pt-3 pb-2 px-5 flex flex-col items-center border-b border-black/[0.07] dark:border-black/30 bg-[#F6F6F6] dark:bg-[#2A2A2C] flex-shrink-0">
               {/* Sheet Grab Handle */}
-              <div className="w-12 h-1.5 rounded-full bg-[#9B6DFF]/40 mb-3" />
+              <div className="w-9 h-[5px] rounded-full bg-black/20 dark:bg-white/25 mb-3" />
 
               <div className="w-full flex items-center justify-between">
                 <button
@@ -49,16 +49,16 @@ export const MobileSheet: React.FC<MobileSheetProps> = ({
                   className="p-1 rounded-full text-gray-500 hover:text-black dark:hover:text-white"
                   aria-label="Close"
                 >
-                  <ChevronDown className="w-5 h-5 text-[#5B2EA6] dark:text-[#C9B3F5]" />
+                  <ChevronDown className="w-5 h-5 text-black/60 dark:text-white/70" />
                 </button>
 
-                <h2 className="font-display font-bold text-sm text-[#1E1030] dark:text-[#E9DDFB] truncate px-2">
+                <h2 className="font-bold text-[15px] text-black/85 dark:text-white/90 truncate px-2">
                   {title}
                 </h2>
 
                 <button
                   onClick={onClose}
-                  className="w-7 h-7 rounded-full bg-[#5B2EA6]/20 flex items-center justify-center text-[#5B2EA6] dark:text-[#C9B3F5]"
+                  className="w-7 h-7 rounded-full bg-black/[0.07] dark:bg-white/[0.12] flex items-center justify-center text-black/60 dark:text-white/70"
                   aria-label="Close"
                 >
                   <X className="w-4 h-4" />

@@ -1,65 +1,67 @@
 import React from 'react';
-import { GraduationCap, Award, MapPin, Calendar } from 'lucide-react';
 import { educationData } from '../../data/education';
+import nsutCrest from '../../assets/nsut.jpg';
+import amityCrest from '../../assets/amity_pushp.jpg';
+import { mac } from '../UI/mac';
 
-export const EducationWindow: React.FC = () => {
-  return (
-    <div className="p-6 sm:p-8 space-y-6">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
-        <div>
-          <h2 className="text-xl font-display font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-amber-500" />
-            <span>Academic Background</span>
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Formal educational qualifications and institutions
-          </p>
-        </div>
-      </div>
+// Cover art per book, in the same order as educationData
+const covers = [
+  { crest: nsutCrest, color: '#A8201A', title: 'B.Tech', subtitle: 'Instrumentation and Control' },
+  { crest: amityCrest, color: '#14509B', title: 'Class XII', subtitle: 'CBSE Senior Secondary' },
+  { crest: amityCrest, color: '#B07A0C', title: 'Class X', subtitle: 'CBSE Secondary' },
+];
 
-      <div className="space-y-4">
-        {educationData.map((item, idx) => (
-          <div
-            key={idx}
-            className="p-5 sm:p-6 rounded-2xl bg-white/85 dark:bg-slate-900/85 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md transition-all space-y-3"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base sm:text-lg font-display font-bold text-slate-900 dark:text-slate-100">
-                  {item.degree}
-                </h3>
-                <p className="text-sm font-semibold text-sky-700 dark:text-sky-300">
-                  {item.institution}
-                </p>
-                <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                    {item.location}
-                  </span>
-                  <span className="opacity-40">•</span>
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    {item.duration}
-                  </span>
-                </div>
+// A Books library: one volume per qualification
+export const EducationWindow: React.FC = () => (
+  <div className={`min-h-full p-6 sm:p-8 ${mac.window}`}>
+    <h2 className="text-[26px] font-bold tracking-tight">Library</h2>
+    <div className="mt-6 grid sm:grid-cols-3 gap-x-8 gap-y-9">
+      {educationData.map((item, index) => {
+        const cover = covers[index];
+        return (
+          <article key={item.degree} className="grid grid-cols-[120px_1fr] sm:block gap-5 items-center">
+            <div
+              className="relative aspect-[5/7] rounded-l-[3px] rounded-r-[7px] overflow-hidden bg-white flex flex-col shadow-[0_10px_22px_-6px_rgba(0,0,0,0.45),0_1px_3px_rgba(0,0,0,0.3)] sm:hover:-translate-y-1.5 transition-transform duration-300"
+            >
+              <img src={cover.crest} alt="" draggable={false} className="h-[56%] w-full object-cover" />
+              <div className="flex-1 px-[9%] pt-[8%] text-white" style={{ backgroundColor: cover.color }}>
+                <p className="text-[17px] sm:text-[22px] leading-none font-serif italic font-semibold">{cover.title}</p>
+                <p className="mt-1.5 text-[11px] sm:text-[12px] leading-snug">{cover.subtitle}</p>
               </div>
+              {/* Spine crease */}
+              <span className="absolute inset-y-0 left-0 w-[7%] bg-gradient-to-r from-black/25 via-white/20 to-black/15" />
+            </div>
 
-              {/* Score Badge */}
-              {item.score && (
-                <div className="self-start sm:self-center px-3.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 flex items-center gap-2 shadow-xs">
-                  <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                  <div className="text-right">
-                    <div className="text-xs font-bold leading-tight">{item.score}</div>
-                    <div className="text-[9px] uppercase tracking-wider opacity-75 leading-none">
-                      {item.scoreType}
+            <div className="sm:mt-4">
+              {item.score ? (
+                <p className="text-[22px] leading-none font-bold tracking-tight">{item.score}</p>
+              ) : (
+                item.progress && (
+                  <div>
+                    <p className="text-[13px] font-semibold">
+                      Year {item.progress.current} of {item.progress.total}
+                    </p>
+                    <div className="mt-2 flex gap-1" aria-hidden="true">
+                      {Array.from({ length: item.progress.total }, (_, i) => (
+                        <span
+                          key={i}
+                          className={`h-1 flex-1 rounded-full ${i < item.progress!.current ? 'bg-[#FF7A00]' : 'bg-black/10 dark:bg-white/15'}`}
+                        />
+                      ))}
                     </div>
                   </div>
-                </div>
+                )
               )}
+              <h3 className="mt-3 text-[14px] leading-snug font-semibold">{item.institution}</h3>
+              <p className={`mt-1 text-[13px] leading-snug ${mac.secondary}`}>
+                {item.location}
+                <br />
+                {item.duration.replace(' - ', ' to ')}
+              </p>
             </div>
-          </div>
-        ))}
-      </div>
+          </article>
+        );
+      })}
     </div>
-  );
-};
+  </div>
+);

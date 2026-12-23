@@ -36,8 +36,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 10,
-    defaultPosition: { x: 120, y: 50 },
-    defaultSize: { width: 680, height: 530 },
+    defaultPosition: { x: 150, y: 48 },
+    defaultSize: { width: 500, height: 660 },
   },
   projects: {
     id: 'projects',
@@ -56,8 +56,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 12,
-    defaultPosition: { x: 200, y: 70 },
-    defaultSize: { width: 740, height: 560 },
+    defaultPosition: { x: 170, y: 46 },
+    defaultSize: { width: 900, height: 660 },
   },
   skills: {
     id: 'skills',
@@ -66,8 +66,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 13,
-    defaultPosition: { x: 230, y: 75 },
-    defaultSize: { width: 720, height: 520 },
+    defaultPosition: { x: 200, y: 70 },
+    defaultSize: { width: 800, height: 500 },
   },
   education: {
     id: 'education',
@@ -76,8 +76,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 14,
-    defaultPosition: { x: 260, y: 80 },
-    defaultSize: { width: 680, height: 500 },
+    defaultPosition: { x: 210, y: 60 },
+    defaultSize: { width: 800, height: 600 },
   },
   certifications: {
     id: 'certifications',
@@ -86,8 +86,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 15,
-    defaultPosition: { x: 280, y: 85 },
-    defaultSize: { width: 700, height: 500 },
+    defaultPosition: { x: 230, y: 52 },
+    defaultSize: { width: 720, height: 620 },
   },
   contact: {
     id: 'contact',
@@ -96,8 +96,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 16,
-    defaultPosition: { x: 300, y: 90 },
-    defaultSize: { width: 640, height: 480 },
+    defaultPosition: { x: 300, y: 56 },
+    defaultSize: { width: 480, height: 600 },
   },
   resume: {
     id: 'resume',
@@ -106,8 +106,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 17,
-    defaultPosition: { x: 180, y: 55 },
-    defaultSize: { width: 820, height: 600 },
+    defaultPosition: { x: 180, y: 48 },
+    defaultSize: { width: 900, height: 650 },
   },
   mail: {
     id: 'mail',
@@ -116,8 +116,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 18,
-    defaultPosition: { x: 320, y: 95 },
-    defaultSize: { width: 660, height: 530 },
+    defaultPosition: { x: 300, y: 70 },
+    defaultSize: { width: 640, height: 520 },
   },
   chat: {
     id: 'chat',
@@ -126,8 +126,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 19,
-    defaultPosition: { x: 360, y: 65 },
-    defaultSize: { width: 480, height: 560 },
+    defaultPosition: { x: 380, y: 56 },
+    defaultSize: { width: 460, height: 600 },
   },
   music: {
     id: 'music',
@@ -136,8 +136,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 20,
-    defaultPosition: { x: 400, y: 70 },
-    defaultSize: { width: 440, height: 600 },
+    defaultPosition: { x: 420, y: 60 },
+    defaultSize: { width: 440, height: 560 },
   },
   photo: {
     id: 'photo',
@@ -146,9 +146,25 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 21,
-    defaultPosition: { x: 290, y: 70 },
-    defaultSize: { width: 560, height: 520 },
+    defaultPosition: { x: 260, y: 56 },
+    defaultSize: { width: 680, height: 580 },
   },
+};
+
+// Name of the Mac app each window stands in for, shown in the menu bar
+const APP_NAMES: Record<WindowId, string> = {
+  about: 'Finder',
+  projects: 'Safari',
+  experience: 'Career',
+  skills: 'Terminal',
+  education: 'Books',
+  certifications: 'App Store',
+  contact: 'Contacts',
+  resume: 'Preview',
+  mail: 'Mail',
+  chat: 'Messages',
+  music: 'Music',
+  photo: 'Photos',
 };
 
 export default function App() {
@@ -286,7 +302,7 @@ export default function App() {
   );
 
   const activeAppName = focusedWindowId
-    ? windows[focusedWindowId]?.title.split(':')[0].trim()
+    ? APP_NAMES[focusedWindowId]
     : 'Finder';
 
   const renderWindowContent = (id: WindowId) => {
@@ -298,7 +314,7 @@ export default function App() {
       case 'experience':
         return <ExperienceWindow />;
       case 'skills':
-        return <SkillsWindow />;
+        return <SkillsWindow onOpenApp={openApp} />;
       case 'education':
         return <EducationWindow />;
       case 'certifications':

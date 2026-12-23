@@ -1,102 +1,79 @@
 import React, { useState } from 'react';
-import { Download, Image as ImageIcon } from 'lucide-react';
+import { Download, Minus, Plus } from 'lucide-react';
 import { profileData } from '../../data/profile';
+import { mac } from '../UI/mac';
 
+const styles = ['Original', 'Polaroid', 'Circle'] as const;
+
+// Photos: zoom on the left, view switcher in the middle, download on the right
 export const PhotoViewerWindow: React.FC = () => {
-  const [frameStyle, setFrameStyle] = useState<'polaroid' | 'circle' | 'clean'>('polaroid');
+  const [style, setStyle] = useState<(typeof styles)[number]>('Original');
+  const [zoom, setZoom] = useState(1);
+
+  const photo = (
+    <img
+      src={profileData.photoUrl}
+      alt={profileData.name}
+      draggable={false}
+      className={`object-cover ${
+        style === 'Original' ? 'max-w-full max-h-full' : `w-64 h-64 sm:w-80 sm:h-80 ${style === 'Circle' ? 'rounded-full' : ''}`
+      }`}
+    />
+  );
 
   return (
-    <div className="flex flex-col h-full min-h-[500px]">
-      {/* Top Toolbar */}
-      <div className="px-5 py-2.5 bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2">
-          <ImageIcon className="w-4 h-4 text-amber-500" />
-          <span className="font-semibold text-slate-800 dark:text-slate-200">
-            profile.jpg
-          </span>
+    <div className={`h-full flex flex-col ${mac.window}`}>
+      <div className={`h-12 flex-shrink-0 px-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 ${mac.toolbar}`}>
+        <div className="hidden sm:flex items-center gap-1.5 max-w-[130px]">
+          <Minus className="w-3.5 h-3.5 opacity-60 flex-shrink-0" />
+          <input
+            type="range"
+            min={1}
+            max={2.5}
+            step={0.05}
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+            aria-label="Zoom"
+            className="mac-range"
+            style={{ '--fill': `${((zoom - 1) / 1.5) * 100}%` } as React.CSSProperties}
+          />
+          <Plus className="w-3.5 h-3.5 opacity-60 flex-shrink-0" />
         </div>
-
-        {/* View Controls */}
-        <div className="flex items-center gap-2">
-          {/* Frame Style toggle */}
-          <div className="flex items-center p-0.5 rounded-lg bg-slate-200/60 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div className="col-start-2 p-0.5 rounded-lg bg-black/[0.07] dark:bg-white/10 flex">
+          {styles.map((name) => (
             <button
-              onClick={() => setFrameStyle('polaroid')}
-              className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                frameStyle === 'polaroid' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500'
-              }`}
+              key={name}
+              onClick={() => setStyle(name)}
+              aria-pressed={style === name}
+              className={`h-7 px-3 rounded-md text-[13px] font-medium ${style === name ? 'bg-white dark:bg-[#636366] shadow-sm' : ''}`}
             >
-              Polaroid
+              {name}
             </button>
-            <button
-              onClick={() => setFrameStyle('circle')}
-              className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                frameStyle === 'circle' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500'
-              }`}
-            >
-              Circle
-            </button>
-            <button
-              onClick={() => setFrameStyle('clean')}
-              className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                frameStyle === 'clean' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500'
-              }`}
-            >
-              Clean
-            </button>
-          </div>
-
-          <a
-            href={profileData.photoUrl}
-            download="Bhoomi_Gupta.jpg"
-            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
-            title="Download Image"
-          >
-            <Download className="w-4 h-4" />
-          </a>
+          ))}
         </div>
+        <a
+          href={profileData.photoUrl}
+          download="Bhoomi_Gupta.jpg"
+          aria-label="Download photo"
+          title="Download photo"
+          className="justify-self-end p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/10"
+        >
+          <Download className="w-4 h-4" />
+        </a>
       </div>
 
-      {/* Main Image Canvas */}
-      <div className="flex-1 p-6 flex flex-col items-center justify-center overflow-hidden bg-neutral-900/5 dark:bg-black/20 relative">
-        <div className="transition-transform duration-300 flex items-center justify-center">
-          {frameStyle === 'polaroid' && (
-            <div className="bg-white dark:bg-slate-800 p-4 pb-6 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 max-w-xs sm:max-w-sm text-center">
-              <div className="w-64 h-64 sm:w-72 sm:h-72 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-                <img
-                  src={profileData.photoUrl}
-                  alt={profileData.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="mt-4 font-display font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1.5">
-                <span className="text-rose-500">❤</span>
-                <span>{profileData.name}</span>
-                <span className="text-xs text-slate-400 font-normal">• NSUT Delhi</span>
-              </div>
-            </div>
-          )}
-
-          {frameStyle === 'circle' && (
-            <div className="p-3 bg-white dark:bg-slate-800 rounded-full shadow-2xl border border-slate-200 dark:border-slate-700">
-              <div className="w-64 h-64 sm:w-72 sm:h-72 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-inner">
-                <img
-                  src={profileData.photoUrl}
-                  alt={profileData.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          )}
-
-          {frameStyle === 'clean' && (
-            <div className="max-w-xs sm:max-w-sm rounded-2xl overflow-hidden shadow-xl border border-slate-200 dark:border-slate-700">
-              <img
-                src={profileData.photoUrl}
-                alt={profileData.name}
-                className="w-full h-auto object-cover"
-              />
-            </div>
+      <div className="flex-1 min-h-0 overflow-hidden bg-[#ECECEE] dark:bg-black">
+        <div
+          className="w-full h-full flex items-center justify-center transition-transform duration-200"
+          style={{ transform: `scale(${zoom})` }}
+        >
+          {style === 'Polaroid' ? (
+            <figure className="bg-white p-3.5 pb-4 shadow-[0_10px_34px_rgba(0,0,0,0.4)] -rotate-2">
+              {photo}
+              <figcaption className="pt-3 text-center text-[20px] text-[#2B2B2B] font-serif italic">{profileData.name}</figcaption>
+            </figure>
+          ) : (
+            photo
           )}
         </div>
       </div>

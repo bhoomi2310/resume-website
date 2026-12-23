@@ -1,200 +1,176 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Code2,
-  Layout,
-  Server,
-  Database,
-  Cpu,
-  Cloud,
-  Terminal,
-} from 'lucide-react';
-import {
-  SiC,
-  SiCplusplus,
-  SiJavascript,
-  SiTypescript,
-  SiPython,
-  SiReact,
-  SiHtml5,
-  SiCss3,
-  SiTailwindcss,
-  SiNodedotjs,
-  SiExpress,
-  SiJsonwebtokens,
-  SiMongodb,
-  SiPostgresql,
-  SiMysql,
-  SiMicrosoftsqlserver,
-  SiGit,
-  SiLinux,
-  SiPostman,
-  SiVisualstudiocode,
-  SiOpenai,
+  SiC, SiCplusplus, SiJavascript, SiTypescript, SiPython, SiReact, SiHtml5, SiCss3, SiTailwindcss, SiNodedotjs,
+  SiExpress, SiJsonwebtokens, SiMongodb, SiPostgresql, SiMysql, SiMicrosoftsqlserver, SiGit, SiLinux, SiPostman,
+  SiVisualstudiocode, SiOpenai,
 } from 'react-icons/si';
-import {
-  FaGithub,
-  FaAws,
-  FaProjectDiagram,
-  FaCubes,
-  FaServer,
-  FaNetworkWired,
-  FaRobot,
-  FaDatabase,
-} from 'react-icons/fa';
-import { skillGroupsData } from '../../data/skills';
+import { FaAws, FaGithub } from 'react-icons/fa';
+import { skillGroupsData, SkillGroup } from '../../data/skills';
+import { profileData } from '../../data/profile';
+import { WindowId } from '../../types';
 
-export const SkillsWindow: React.FC = () => {
-  const getCategoryTheme = (category: string) => {
-    switch (category) {
-      case 'Languages':
-        return {
-          icon: <Code2 className="w-4 h-4 text-sky-600 dark:text-sky-400" />,
-          badge: 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
-          card: 'border-sky-100 dark:border-sky-900/40',
-        };
-      case 'Frontend':
-        return {
-          icon: <Layout className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />,
-          badge: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
-          card: 'border-indigo-100 dark:border-indigo-900/40',
-        };
-      case 'Backend':
-        return {
-          icon: <Server className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />,
-          badge: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-          card: 'border-emerald-100 dark:border-emerald-900/40',
-        };
-      case 'Databases':
-        return {
-          icon: <Database className="w-4 h-4 text-teal-600 dark:text-teal-400" />,
-          badge: 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800',
-          card: 'border-teal-100 dark:border-teal-900/40',
-        };
-      case 'Core CS':
-        return {
-          icon: <Cpu className="w-4 h-4 text-amber-600 dark:text-amber-400" />,
-          badge: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-          card: 'border-amber-100 dark:border-amber-900/40',
-        };
-      case 'Tools / Cloud / AI':
-        return {
-          icon: <Cloud className="w-4 h-4 text-rose-600 dark:text-rose-400" />,
-          badge: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-          card: 'border-rose-100 dark:border-rose-900/40',
-        };
+// Brand marks, in colours that stay readable on the black terminal
+const marks: Record<string, [React.ElementType, string]> = {
+  C: [SiC, '#7FA9DE'],
+  'C++': [SiCplusplus, '#5C9FDB'],
+  JavaScript: [SiJavascript, '#F7DF1E'],
+  TypeScript: [SiTypescript, '#4C9AE8'],
+  Python: [SiPython, '#FFD43B'],
+  'React.js': [SiReact, '#61DAFB'],
+  HTML5: [SiHtml5, '#F16529'],
+  CSS3: [SiCss3, '#3C9CD7'],
+  'Tailwind CSS': [SiTailwindcss, '#38BDF8'],
+  'Node.js': [SiNodedotjs, '#6CC24A'],
+  'Express.js': [SiExpress, '#FFFFFF'],
+  'JWT auth': [SiJsonwebtokens, '#F56BC8'],
+  MongoDB: [SiMongodb, '#4DB33D'],
+  PostgreSQL: [SiPostgresql, '#7FA6E8'],
+  MySQL: [SiMysql, '#6FA8CF'],
+  'SQL Server': [SiMicrosoftsqlserver, '#F0605F'],
+  Git: [SiGit, '#F4634A'],
+  GitHub: [FaGithub, '#FFFFFF'],
+  'Bash / Linux': [SiLinux, '#FCC624'],
+  Postman: [SiPostman, '#FF7F50'],
+  'VS Code': [SiVisualstudiocode, '#3AA0F3'],
+  'Azure OpenAI': [SiOpenai, '#FFFFFF'],
+  AWS: [FaAws, '#FF9900'],
+};
+
+const groupColors = ['#5AC8FA', '#BF8CFF', '#32D74B', '#FFD60A', '#FF9F0A', '#FF6B8A'];
+
+const fileName = (category: string) => category.toLowerCase().replace(/[^a-z]+/g, '-');
+
+const Group: React.FC<{ group: SkillGroup }> = ({ group }) => (
+  <div className="sm:grid sm:grid-cols-[172px_1fr] gap-x-3 py-1.5">
+    <div className="font-bold" style={{ color: groupColors[skillGroupsData.indexOf(group)] }}>{group.category}</div>
+    <div className="flex flex-wrap gap-x-5 gap-y-1">
+      {group.skills.map((skill) => {
+        const [Mark, color] = marks[skill] ?? [];
+        return (
+          <span key={skill} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            {Mark && <Mark className="w-3.5 h-3.5 flex-shrink-0" style={{ color }} />}
+            {skill}
+          </span>
+        );
+      })}
+    </div>
+  </div>
+);
+
+const Prompt = () => (
+  <span className="whitespace-nowrap">
+    <span className="text-[#32D74B]">bhoomi@macbook</span> <span className="text-[#5AC8FA]">~</span> %{' '}
+  </span>
+);
+
+const APPS: Record<string, WindowId> = {
+  about: 'about', projects: 'projects', experience: 'experience', education: 'education', achievements: 'certifications',
+  contact: 'contact', resume: 'resume', mail: 'mail', chat: 'chat', music: 'music', photo: 'photo',
+};
+
+interface Entry {
+  id: number;
+  command: string;
+  output: React.ReactNode;
+}
+
+const allSkills = skillGroupsData.map((group) => <Group key={group.category} group={group} />);
+
+// A working terminal. It has already run `skills`, so nobody has to type to read it.
+export const SkillsWindow: React.FC<{ onOpenApp: (id: WindowId) => void }> = ({ onOpenApp }) => {
+  const [entries, setEntries] = useState<Entry[]>([{ id: 0, command: 'skills', output: allSkills }]);
+  const [input, setInput] = useState('');
+  const [recall, setRecall] = useState(0);
+  const nextId = useRef(1);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (entries.length > 1) inputRef.current?.scrollIntoView({ block: 'end' });
+  }, [entries]);
+
+  const run = (raw: string): React.ReactNode => {
+    const [command, ...rest] = raw.toLowerCase().split(/\s+/);
+    const arg = rest.join(' ').replace(/\.txt$/, '');
+    switch (command) {
+      case 'skills':
+        return allSkills;
+      case 'ls':
+        return skillGroupsData.map((g) => `${fileName(g.category)}.txt`).join('   ');
+      case 'cat': {
+        const group = skillGroupsData.find((g) => fileName(g.category) === arg || g.category.toLowerCase() === arg);
+        return group ? <Group group={group} /> : `cat: ${arg || 'missing file name'}: try one of the files in ls`;
+      }
+      case 'whoami':
+        return `${profileData.name}. ${profileData.subtitle}`;
+      case 'open':
+        if (!APPS[arg]) return `open: choose one of ${Object.keys(APPS).join(', ')}`;
+        onOpenApp(APPS[arg]);
+        return `Opening ${arg}`;
+      case 'help':
+        return (
+          <div className="grid grid-cols-[130px_1fr]">
+            {[['skills', 'show everything'], ['ls', 'list skill files'], ['cat languages', 'show one group'], ['whoami', 'who built this'], ['open projects', 'open another app'], ['clear', 'clear the screen']].map(
+              ([name, text]) => (
+                <React.Fragment key={name}>
+                  <span className="text-[#FFD60A]">{name}</span>
+                  <span>{text}</span>
+                </React.Fragment>
+              )
+            )}
+          </div>
+        );
       default:
-        return {
-          icon: <Terminal className="w-4 h-4 text-slate-600 dark:text-slate-400" />,
-          badge: 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200',
-          card: 'border-slate-200 dark:border-slate-800',
-        };
+        return `zsh: command not found: ${command}. Type help to see what works.`;
     }
   };
 
-  const getTechIcon = (skillName: string) => {
-    const s = skillName.toLowerCase();
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const command = input.trim();
+    setInput('');
+    setRecall(0);
+    if (!command) return;
+    if (command.toLowerCase() === 'clear') return setEntries([]);
+    const output = run(command);
+    setEntries((prev) => [...prev, { id: nextId.current++, command, output }]);
+  };
 
-    // Languages
-    if (s === 'c') return <SiC className="w-3.5 h-3.5 text-[#00599C]" />;
-    if (s === 'c++') return <SiCplusplus className="w-3.5 h-3.5 text-[#00599C]" />;
-    if (s === 'javascript') return <SiJavascript className="w-3.5 h-3.5 text-[#EAB308]" />;
-    if (s === 'typescript') return <SiTypescript className="w-3.5 h-3.5 text-[#3178C6]" />;
-    if (s === 'python') return <SiPython className="w-3.5 h-3.5 text-[#3776AB]" />;
-
-    // Frontend
-    if (s.includes('react')) return <SiReact className="w-3.5 h-3.5 text-[#087ea4]" />;
-    if (s === 'html5') return <SiHtml5 className="w-3.5 h-3.5 text-[#E34F26]" />;
-    if (s === 'css3') return <SiCss3 className="w-3.5 h-3.5 text-[#1572B6]" />;
-    if (s.includes('tailwind')) return <SiTailwindcss className="w-3.5 h-3.5 text-[#06B6D4]" />;
-    if (s.includes('shadcn')) return <Code2 className="w-3.5 h-3.5 text-slate-700 dark:text-slate-200" />;
-
-    // Backend
-    if (s.includes('node')) return <SiNodedotjs className="w-3.5 h-3.5 text-[#339933]" />;
-    if (s.includes('express')) return <SiExpress className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />;
-    if (s.includes('jwt')) return <SiJsonwebtokens className="w-3.5 h-3.5 text-pink-600" />;
-    if (s.includes('rest')) return <FaNetworkWired className="w-3.5 h-3.5 text-sky-500" />;
-
-    // Databases
-    if (s.includes('mongo')) return <SiMongodb className="w-3.5 h-3.5 text-[#47A248]" />;
-    if (s.includes('postgres')) return <SiPostgresql className="w-3.5 h-3.5 text-[#4169E1]" />;
-    if (s.includes('mysql')) return <SiMysql className="w-3.5 h-3.5 text-[#4479A1]" />;
-    if (s.includes('sql server')) return <SiMicrosoftsqlserver className="w-3.5 h-3.5 text-[#CC292B]" />;
-    if (s.includes('arcade')) return <FaDatabase className="w-3.5 h-3.5 text-purple-600" />;
-
-    // Core CS
-    if (s === 'dsa') return <FaProjectDiagram className="w-3.5 h-3.5 text-amber-500" />;
-    if (s === 'oop') return <FaCubes className="w-3.5 h-3.5 text-emerald-500" />;
-    if (s === 'dbms') return <Database className="w-3.5 h-3.5 text-blue-500" />;
-    if (s === 'os') return <FaServer className="w-3.5 h-3.5 text-indigo-500" />;
-    if (s === 'cn') return <FaNetworkWired className="w-3.5 h-3.5 text-cyan-500" />;
-
-    // Tools / Cloud / AI
-    if (s === 'git') return <SiGit className="w-3.5 h-3.5 text-[#F05032]" />;
-    if (s === 'github') return <FaGithub className="w-3.5 h-3.5 text-slate-900 dark:text-white" />;
-    if (s.includes('linux') || s.includes('bash')) return <SiLinux className="w-3.5 h-3.5 text-amber-500" />;
-    if (s === 'postman') return <SiPostman className="w-3.5 h-3.5 text-[#FF6C37]" />;
-    if (s.includes('vs code')) return <SiVisualstudiocode className="w-3.5 h-3.5 text-[#007ACC]" />;
-    if (s.includes('openai')) return <SiOpenai className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
-    if (s.includes('automation')) return <FaRobot className="w-3.5 h-3.5 text-purple-500" />;
-    if (s === 'aws') return <FaAws className="w-3.5 h-3.5 text-[#FF9900]" />;
-
-    return <Terminal className="w-3.5 h-3.5 text-slate-500" />;
+  // Up and down arrows walk through earlier commands
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const next = Math.min(entries.length, Math.max(0, recall + (e.key === 'ArrowUp' ? 1 : -1)));
+    setRecall(next);
+    setInput(next ? entries[entries.length - next].command : '');
   };
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
-        <div>
-          <h2 className="text-xl font-display font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Cpu className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            <span>Technical Skills Directory</span>
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Categorized technical capabilities and developer toolsets
-          </p>
+    <div
+      onClick={() => inputRef.current?.focus({ preventScroll: true })}
+      className="min-h-full p-4 sm:p-5 bg-[#141416] text-[#EDEDED] font-mono text-[13px] leading-relaxed cursor-text"
+    >
+      <p className="text-white/60 mb-3">Type help to see what else this terminal can do.</p>
+      {entries.map((entry) => (
+        <div key={entry.id} className="mb-3">
+          <div><Prompt />{entry.command}</div>
+          <div className="mt-1 break-words">{entry.output}</div>
         </div>
-      </div>
-
-      {/* Grouped Skills Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {skillGroupsData.map((group) => {
-          const theme = getCategoryTheme(group.category);
-          return (
-            <div
-              key={group.category}
-              className={`p-5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border ${theme.card} shadow-xs hover:shadow-md transition-all space-y-3.5`}
-            >
-              {/* Group Header */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-                    {theme.icon}
-                  </div>
-                  <h3 className="font-display font-bold text-sm sm:text-base text-slate-800 dark:text-slate-200">
-                    {group.category}
-                  </h3>
-                </div>
-              </div>
-
-              {/* Real Tech Icon Chips */}
-              <div className="flex flex-wrap gap-2 pt-1">
-                {group.skills.map((skill) => (
-                  <div
-                    key={skill}
-                    className="px-3 py-1.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-xs font-medium text-slate-800 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 hover:bg-white dark:hover:bg-slate-700 transition-all shadow-xs cursor-default flex items-center gap-2"
-                  >
-                    <span className="flex-shrink-0 flex items-center justify-center">
-                      {getTechIcon(skill)}
-                    </span>
-                    <span>{skill}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      ))}
+      <form onSubmit={submit} className="flex">
+        <Prompt />
+        <input
+          ref={inputRef}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          aria-label="Terminal command"
+          autoCapitalize="none"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          className="ml-2 flex-1 min-w-0 bg-transparent outline-none caret-[#32D74B]"
+        />
+      </form>
     </div>
   );
 };

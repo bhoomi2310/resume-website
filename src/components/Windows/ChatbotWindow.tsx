@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, RefreshCw, MessageSquare } from 'lucide-react';
+import { ArrowUp, SquarePen } from 'lucide-react';
+import { mac } from '../UI/mac';
 
 interface Message {
   id: string;
@@ -30,7 +31,7 @@ export const ChatbotWindow: React.FC = () => {
   ];
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   useEffect(() => {
@@ -120,7 +121,7 @@ export const ChatbotWindow: React.FC = () => {
 
     // 13. Music & Fun
     if (q.includes('music') || q.includes('song') || q.includes('taylor') || q.includes('hobby') || q.includes('fun')) {
-      return "Bhoomi loves Taylor Swift! Check out the Music Box app right on this desktop to listen to 'Lavender Haze' with an interactive vinyl turntable!";
+      return "Bhoomi loves Taylor Swift! Check out the Music Box app right on this desktop to listen to 'Lavender Haze' on a spinning record!";
     }
 
     return "Bhoomi is a full-stack & Agentic AI developer at NSUT Delhi (ICE, 2024-2028), former intern at Genpact & RITES, and builder of DSABuddy (1000+ users). For specific inquiries, feel free to email her directly at imbhoomigupta@gmail.com!";
@@ -191,137 +192,96 @@ export const ChatbotWindow: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-[500px]">
-      {/* Top Messages Bar */}
-      <div className="px-5 py-3 bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-teal-500 to-cyan-500 flex items-center justify-center text-white shadow-xs">
-            <Bot className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="font-display font-bold text-xs text-slate-900 dark:text-slate-100">
-              Ask Bhoomi AI
-            </div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Verified Resume Context</span>
-            </div>
-          </div>
+    <div className={`h-full flex flex-col ${mac.window}`}>
+      <div className={`flex-shrink-0 py-2.5 px-4 grid grid-cols-[1fr_auto_1fr] items-center ${mac.toolbar}`}>
+        <div className="col-start-2 flex flex-col items-center">
+          <span className="w-9 h-9 rounded-full grid place-items-center bg-gradient-to-b from-[#A5ABB9] to-[#858B99] text-white text-[14px] font-semibold">BG</span>
+          <span className="mt-1 text-[12px] font-medium">Bhoomi’s AI assistant</span>
         </div>
-
         <button
-          onClick={() => {
+          onClick={() =>
             setMessages([
               {
                 id: 'msg-reset',
                 sender: 'assistant',
-                text: "Chat refreshed. What else would you like to know about Bhoomi?",
+                text: 'Fresh start. What would you like to know about Bhoomi?',
                 timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               },
-            ]);
-          }}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
-          title="Reset conversation"
+            ])
+          }
+          className="justify-self-end p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/10"
+          title="New conversation"
+          aria-label="New conversation"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <SquarePen className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Messages History List */}
-      <div className="flex-1 p-5 overflow-y-auto space-y-4">
-        {messages.map((msg) => {
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4" aria-live="polite">
+        <p className={`mb-3 text-center text-[11px] font-medium ${mac.secondary}`}>Today {messages[0]?.timestamp}</p>
+        {messages.map((msg, index) => {
           const isUser = msg.sender === 'user';
+          const lastOfGroup = messages[index + 1]?.sender !== msg.sender;
           return (
-            <div
-              key={msg.id}
-              className={`flex items-end gap-2 ${isUser ? 'justify-end' : 'justify-start'}`}
-            >
-              {!isUser && (
-                <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-xs flex-shrink-0 mb-1">
-                  <Bot className="w-3.5 h-3.5" />
-                </div>
-              )}
-
-              <div
-                className={`max-w-[80%] sm:max-w-[70%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
-                  isUser
-                    ? 'bg-blue-600 text-white rounded-br-none'
-                    : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-bl-none'
-                }`}
+            <div key={msg.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'} ${lastOfGroup ? 'mb-3' : 'mb-0.5'}`}>
+              <p
+                title={msg.timestamp}
+                className={`max-w-[78%] px-3.5 py-2 rounded-[18px] text-[14px] leading-snug select-text whitespace-pre-wrap break-words ${
+                  isUser ? 'bg-[#0A6CFF] text-white' : 'bg-[#E9E9EB] dark:bg-[#3A3A3C]'
+                } ${lastOfGroup ? (isUser ? 'rounded-br-[5px]' : 'rounded-bl-[5px]') : ''}`}
               >
-                <p className="select-text">{msg.text}</p>
-                <span
-                  className={`block text-[9px] mt-1 text-right ${
-                    isUser ? 'text-blue-100' : 'text-slate-400'
-                  }`}
-                >
-                  {msg.timestamp}
-                </span>
-              </div>
-
-              {isUser && (
-                <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs flex-shrink-0 mb-1">
-                  <User className="w-3.5 h-3.5" />
-                </div>
-              )}
+                {msg.text}
+              </p>
             </div>
           );
         })}
-
-        {/* Typing Indicator */}
         {isTyping && (
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs">
-              <Bot className="w-3.5 h-3.5" />
-            </div>
-            <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-bl-none flex items-center gap-1.5 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-              <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-              <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '300ms' }} />
-            </div>
+          <div className="w-fit px-4 py-3 rounded-[18px] rounded-bl-[5px] bg-[#E9E9EB] dark:bg-[#3A3A3C] flex gap-1" aria-label="Typing">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="typing-dot w-2 h-2 rounded-full bg-black/45 dark:bg-white/55" style={{ animationDelay: `${i * 180}ms` }} />
+            ))}
           </div>
         )}
-
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Suggested Question Chips */}
-      <div className="px-5 py-2 overflow-x-auto no-scrollbar flex items-center gap-2 border-t border-slate-200/80 dark:border-slate-800">
-        <MessageSquare className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
-        {suggestedQuestions.map((q, idx) => (
+      <div className="flex-shrink-0 px-4 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+        {suggestedQuestions.map((q) => (
           <button
-            key={idx}
+            key={q}
             onClick={() => handleSendMessage(q)}
-            className="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-slate-700 hover:text-sky-600 dark:hover:text-sky-400 transition-all whitespace-nowrap flex-shrink-0 shadow-xs"
+            className="h-7 px-3 rounded-full border border-[#0A6CFF]/50 text-[#0060DF] dark:text-[#6DB0FF] text-[12px] whitespace-nowrap hover:bg-[#0A6CFF]/10"
           >
             {q}
           </button>
         ))}
       </div>
 
-      {/* Input Field */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           handleSendMessage();
         }}
-        className="p-4 bg-slate-50/70 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2"
+        className="flex-shrink-0 px-4 pb-4 pt-1"
       >
-        <input
-          type="text"
-          placeholder="Ask a question about Bhoomi..."
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          className="flex-1 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
-        />
-        <button
-          type="submit"
-          disabled={!inputText.trim() || isTyping}
-          className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 transition-all shadow-xs cursor-pointer"
-          aria-label="Send message"
-        >
-          <Send className="w-4 h-4" />
-        </button>
+        <div className="h-9 pl-4 pr-1 rounded-full border border-black/20 dark:border-white/20 flex items-center focus-within:border-[#0A6CFF]">
+          <input
+            type="text"
+            placeholder="Ask about Bhoomi"
+            aria-label="Message"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            className="flex-1 min-w-0 bg-transparent outline-none text-[14px] placeholder:text-black/45 dark:placeholder:text-white/45"
+          />
+          <button
+            type="submit"
+            disabled={!inputText.trim() || isTyping}
+            aria-label="Send message"
+            className="w-7 h-7 rounded-full bg-[#0A6CFF] text-white grid place-items-center disabled:opacity-0 transition-opacity"
+          >
+            <ArrowUp className="w-4 h-4" strokeWidth={2.75} />
+          </button>
+        </div>
       </form>
     </div>
   );

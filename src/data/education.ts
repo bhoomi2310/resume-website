@@ -5,6 +5,7 @@ export interface EducationItem {
   duration: string;
   score?: string;
   scoreType?: string;
+  progress?: { current: number; total: number };
   highlights: string[];
 }
 
@@ -14,6 +15,7 @@ export const educationData: EducationItem[] = [
     institution: "Netaji Subhas University of Technology (NSUT)",
     location: "Dwarka, New Delhi",
     duration: "2024 - 2028",
+    progress: { current: 3, total: 4 },
     highlights: [
       "Third-year undergraduate student",
       "Core focus on Systems Engineering, Embedded Automation, and Computer Science",

@@ -90,6 +90,7 @@ export const projectsData: ProjectItem[] = [
     id: "naksha",
     name: "Naksha",
     image: { small: nakshaSmall, large: nakshaLarge },
+    badge: "Top Performer",
     feature: "Pick a route by what matters: fastest, safest on well-lit roads, or scenic",
     tagline: "Intelligent Navigation for Indian Road Networks",
     description: "Smart navigation platform tailored specifically for Indian road conditions. Accounts for real-time road quality, traffic congestion, and safer transit options with ML-driven route predictions.",

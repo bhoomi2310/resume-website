@@ -1,153 +1,116 @@
 import React, { useState } from 'react';
-import { Mail, Copy, Check, ExternalLink, Send } from 'lucide-react';
+import { Check, Copy, FileText, Mail, MessageCircle } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../UI/BrandIcons';
-import confetti from 'canvas-confetti';
 import { profileData } from '../../data/profile';
 import { WindowId } from '../../types';
+import { mac } from '../UI/mac';
 
 interface ContactWindowProps {
   onOpenApp: (id: WindowId) => void;
 }
 
-export const ContactWindow: React.FC<ContactWindowProps> = ({ onOpenApp }) => {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+const fields = [
+  { label: 'email', value: profileData.email, href: `mailto:${profileData.email}` },
+  { label: 'GitHub', value: profileData.github.replace('https://', ''), href: profileData.github },
+  { label: 'LinkedIn', value: profileData.linkedin.replace(/^https:\/\/www\.|\/$/g, ''), href: profileData.linkedin },
+];
 
-  const copyToClipboard = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    confetti({
-      particleCount: 25,
-      spread: 50,
-      origin: { y: 0.7 },
-      colors: ['#38BDF8', '#34D399', '#F43F5E', '#A78BFA'],
-    });
-    setTimeout(() => {
-      setCopiedKey(null);
-    }, 2000);
+const saveContact = () => {
+  const [first, last] = profileData.name.split(' ');
+  const card = [
+    'BEGIN:VCARD', 'VERSION:3.0', `N:${last};${first};;;`, `FN:${profileData.name}`,
+    `EMAIL;TYPE=INTERNET:${profileData.email}`, `URL:${profileData.github}`, `URL:${profileData.linkedin}`, 'END:VCARD',
+  ].join('\r\n');
+  const url = URL.createObjectURL(new Blob([card], { type: 'text/vcard' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'Bhoomi Gupta.vcf';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+// A Contacts card
+export const ContactWindow: React.FC<ContactWindowProps> = ({ onOpenApp }) => {
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const copy = async (label: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+      setTimeout(() => setCopied(null), 1600);
+    } catch {
+      setCopied(null);
+    }
   };
 
-  const contactItems = [
-    {
-      key: 'email',
-      label: 'Email Address',
-      value: profileData.email,
-      icon: Mail,
-      iconColor: 'text-sky-600 dark:text-sky-400',
-      actionUrl: `mailto:${profileData.email}`,
-      actionLabel: 'Open Mail Client',
-    },
-    {
-      key: 'github',
-      label: 'GitHub Profile',
-      value: profileData.github,
-      icon: GithubIcon,
-      iconColor: 'text-slate-800 dark:text-slate-200',
-      actionUrl: profileData.github,
-      actionLabel: 'Visit GitHub',
-      isExternal: true,
-    },
-    {
-      key: 'linkedin',
-      label: 'LinkedIn Profile',
-      value: profileData.linkedin,
-      icon: LinkedinIcon,
-      iconColor: 'text-[#0A66C2]',
-      actionUrl: profileData.linkedin,
-      actionLabel: 'Connect on LinkedIn',
-      isExternal: true,
-    },
+  const actions = [
+    { label: 'mail', icon: Mail, onClick: () => onOpenApp('mail') },
+    { label: 'ask AI', icon: MessageCircle, onClick: () => onOpenApp('chat') },
+    { label: 'résumé', icon: FileText, onClick: () => onOpenApp('resume') },
+    { label: 'GitHub', icon: GithubIcon, href: profileData.github },
+    { label: 'LinkedIn', icon: LinkedinIcon, href: profileData.linkedin },
   ];
+  const actionClass = 'group w-[58px] flex flex-col items-center gap-1.5 text-[12px] focus:outline-none';
+  const circle =
+    'w-10 h-10 rounded-full grid place-items-center bg-[#0A6CFF] text-white group-hover:bg-[#005FE8] group-focus-visible:ring-2 ring-offset-2 ring-[#0A6CFF] dark:ring-offset-[#1E1E20]';
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
-        <div>
-          <h2 className="text-xl font-display font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Mail className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-            <span>Get in Touch</span>
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Reach out directly for SDE roles, collaborations, or tech discussions
-          </p>
+    <div className={`min-h-full px-6 py-7 ${mac.window}`}>
+      <div className="flex flex-col items-center text-center">
+        <img
+          src={profileData.photoUrl}
+          alt={profileData.name}
+          draggable={false}
+          className="w-24 h-24 rounded-full object-cover shadow-[0_3px_14px_rgba(0,0,0,0.25)]"
+        />
+        <h2 className="mt-3 text-[24px] leading-tight font-bold tracking-tight">{profileData.name}</h2>
+        <p className={`mt-1 text-[13px] ${mac.secondary}`}>{profileData.subtitle}</p>
+        <div className="mt-5 flex justify-center gap-1 sm:gap-2">
+          {actions.map(({ label, icon: Icon, onClick, href }) =>
+            href ? (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={actionClass}>
+                <span className={circle}><Icon className="w-[18px] h-[18px]" /></span>
+                {label}
+              </a>
+            ) : (
+              <button key={label} onClick={onClick} className={actionClass}>
+                <span className={circle}><Icon className="w-[18px] h-[18px]" /></span>
+                {label}
+              </button>
+            )
+          )}
         </div>
-
-        <button
-          onClick={() => onOpenApp('mail')}
-          className="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5"
-        >
-          <Send className="w-3.5 h-3.5" />
-          <span>Open Mailer</span>
-        </button>
       </div>
 
-      {/* Contact Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {contactItems.map((item) => {
-          const Icon = item.icon;
-          const isCopied = copiedKey === item.key;
-
-          return (
-            <div
-              key={item.key}
-              className="p-5 rounded-2xl bg-white/85 dark:bg-slate-900/85 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-md hover:border-teal-300 dark:hover:border-teal-700 transition-all space-y-3 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center gap-2 mb-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  <span className={item.iconColor}>
-                    <Icon className="w-4 h-4" />
-                  </span>
-                  <span>{item.label}</span>
-                </div>
-                <div className="text-sm font-medium text-slate-900 dark:text-slate-100 break-all select-text font-mono">
-                  {item.value}
-                </div>
-              </div>
-
-              {/* Actions: Copy + Open */}
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  onClick={() => copyToClipboard(item.value, item.key)}
-                  className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                    isCopied
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
-                  }`}
-                  aria-label={`Copy ${item.label}`}
-                >
-                  {isCopied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-
-                <a
-                  href={item.actionUrl}
-                  target={item.isExternal ? '_blank' : undefined}
-                  rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                  className="py-1.5 px-3 rounded-lg bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-medium transition-all flex items-center justify-center gap-1"
-                >
-                  <span>Open</span>
-                  {item.isExternal ? <ExternalLink className="w-3 h-3" /> : null}
-                </a>
-              </div>
+      <dl className={`mt-7 max-w-md mx-auto px-4 ${mac.group}`}>
+        {[...fields, { label: 'location', value: profileData.location, href: undefined }].map(({ label, value, href }) => (
+          <div key={label} className={`py-2.5 flex items-center justify-between gap-3 border-b last:border-0 ${mac.hairline}`}>
+            <div className="min-w-0">
+              <dt className={`text-[12px] ${mac.secondary}`}>{label}</dt>
+              <dd className="text-[14px] break-words">
+                {href ? (
+                  <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={mac.link}>{value}</a>
+                ) : (
+                  value
+                )}
+              </dd>
             </div>
-          );
-        })}
-      </div>
+            {href && (
+              <button
+                onClick={() => copy(label, label === 'email' ? value : href)}
+                aria-label={`Copy ${label}`}
+                title={copied === label ? 'Copied' : `Copy ${label}`}
+                className="p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/10 flex-shrink-0"
+              >
+                {copied === label ? <Check className="w-4 h-4 text-[#1F9D3F] dark:text-[#32D74B]" /> : <Copy className="w-4 h-4 opacity-60" />}
+              </button>
+            )}
+          </div>
+        ))}
+      </dl>
 
-      {/* Friendly Bottom Banner */}
-      <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-        <Mail className="w-5 h-5 text-teal-600 dark:text-teal-400 flex-shrink-0" />
-        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          Prefer using the in-app Mail composer? Click <button onClick={() => onOpenApp('mail')} className="font-bold underline text-teal-600 dark:text-teal-400">Mailer</button> on the dock to send a direct message without leaving the portfolio.
-        </p>
+      <div className="mt-5 text-center">
+        <button onClick={saveContact} className={mac.button}>Save to my contacts</button>
       </div>
     </div>
   );

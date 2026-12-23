@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, useDragControls } from 'framer-motion';
+import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { WindowTrafficLights } from '../UI/WindowTrafficLights';
 import { WindowId } from '../../types';
 
@@ -54,11 +54,9 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isFocused, isOpen, isMinimized, onClose]);
 
-  if (!isOpen || isMinimized) {
-    return null;
-  }
-
   return (
+    <AnimatePresence>
+    {isOpen && !isMinimized && (
     <motion.div
       ref={windowRef}
       drag={!isMaximized}
@@ -67,17 +65,6 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       dragMomentum={false}
       dragElastic={0.05}
       onMouseDown={onFocus}
-      onPointerDown={(e) => {
-        onFocus();
-        const target = e.target as HTMLElement;
-        // Don't drag if user is clicking buttons, links, form inputs or interactive tags
-        if (target.closest('button, a, input, textarea, select, [data-no-drag]')) {
-          return;
-        }
-        if (!isMaximized) {
-          dragControls.start(e);
-        }
-      }}
       initial={
         isMaximized
           ? { opacity: 0, scale: 0.98 }
@@ -105,7 +92,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
               height: typeof defaultHeight === 'number' ? `${defaultHeight}px` : defaultHeight,
             }
       }
-      exit={{ opacity: 0, scale: 0.9, y: 20 }}
+      exit={{ opacity: 0, scale: 0.94 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
       style={{
         zIndex,
@@ -113,11 +100,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         maxWidth: isMaximized ? '100vw' : '96vw',
         maxHeight: isMaximized ? 'calc(100vh - 90px)' : 'calc(100vh - 100px)',
       }}
-      className={`mac-glass rounded-2xl flex flex-col overflow-hidden shadow-2xl transition-shadow ${
-        isFocused
-          ? 'shadow-[#5B2EA6]/25 dark:shadow-black/70 ring-1 ring-[#9B6DFF]/30'
-          : 'shadow-[#5B2EA6]/10 dark:shadow-black/40 opacity-95'
-      }`}
+      className={`mac-window flex flex-col overflow-hidden ${isMaximized ? '' : 'rounded-[14px]'} ${isFocused ? 'is-focused' : ''}`}
       role="dialog"
       aria-labelledby={`window-title-${id}`}
       aria-modal="false"
@@ -130,7 +113,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
           }
         }}
         onDoubleClick={onMaximize}
-        className="h-10 px-4 bg-white/40 dark:bg-[#1E1030]/60 border-b border-[#C9B3F5]/30 dark:border-[#9B6DFF]/20 flex items-center justify-between cursor-move select-none flex-shrink-0"
+        className="h-10 px-4 bg-[#F6F6F6] dark:bg-[#2A2A2C] border-b border-black/[0.07] dark:border-black/30 flex items-center justify-between select-none flex-shrink-0"
       >
         {/* Left: Traffic Lights */}
         <div className="flex items-center gap-3">
@@ -145,7 +128,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         {/* Center: Title and optional Icon */}
         <div
           id={`window-title-${id}`}
-          className="flex items-center gap-2 font-display text-xs sm:text-sm font-semibold text-[#1E1030] dark:text-[#E9DDFB] truncate px-2"
+          className="flex items-center gap-2 text-[13px] font-bold text-black/80 dark:text-white/85 truncate px-2"
         >
           {icon && <span className="opacity-80 flex-shrink-0">{icon}</span>}
           <span className="truncate">{title}</span>
@@ -156,9 +139,11 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       </div>
 
       {/* Window Body / Content Area */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden text-[#1E1030] dark:text-[#E9DDFB]">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden">
         {children}
       </div>
     </motion.div>
+    )}
+    </AnimatePresence>
   );
 };

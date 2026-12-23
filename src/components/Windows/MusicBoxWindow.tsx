@@ -1,14 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Play,
-  Pause,
-  SkipForward,
-  SkipBack,
-  Volume2,
-  VolumeX,
-  Music2,
-  AlertCircle,
-} from 'lucide-react';
+import { IoPause, IoPlay, IoPlayBack, IoPlayForward, IoVolumeHigh, IoVolumeLow, IoVolumeMute } from 'react-icons/io5';
 import { playlistData, Track } from '../../data/music';
 
 export const MusicBoxWindow: React.FC = () => {
@@ -135,8 +126,10 @@ export const MusicBoxWindow: React.FC = () => {
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
+  const shownVolume = isMuted ? 0 : volume;
+
   return (
-    <div className="w-full h-full overflow-y-auto px-5 py-6 sm:px-8 sm:py-7 flex flex-col items-center select-none space-y-5">
+    <div className="music-haze relative h-full min-h-[520px] overflow-hidden text-white flex flex-col items-center justify-center px-8 py-6">
       {/* Hidden Audio Element */}
       <audio
         ref={audioRef}
@@ -152,67 +145,27 @@ export const MusicBoxWindow: React.FC = () => {
         }}
       />
 
-      {/* Friendly Error Banner if track fails to load */}
-      {hasError && (
-        <div className="w-full max-w-sm px-3.5 py-2.5 rounded-xl bg-purple-500/10 dark:bg-purple-950/40 border border-[#9B6DFF]/40 text-[#5B2EA6] dark:text-purple-300 text-xs flex items-center gap-2.5 shadow-xs animate-in fade-in">
-          <AlertCircle className="w-4 h-4 text-[#9B6DFF] flex-shrink-0" />
-          <span className="leading-tight font-medium">
-            Track unavailable, add lavender-haze.mp4 to /public/music
-          </span>
-        </div>
-      )}
-
-      {/* Retro Vinyl Record Player Artwork */}
-      <div className="relative group">
+      {/* Sleeve with the record sliding out while it plays */}
+      <div className={`relative w-52 h-52 transition-transform duration-700 ease-out ${isPlaying ? '-translate-x-9' : ''}`}>
         <div
-          className={`w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-tr from-slate-950 via-[#181126] to-[#2E184A] p-3 shadow-2xl flex items-center justify-center border-4 border-slate-200/90 dark:border-slate-800 relative ${
-            isPlaying ? 'animate-spin-slow' : ''
-          }`}
+          aria-hidden="true"
+          className={`absolute inset-y-2 right-2 w-48 transition-transform duration-700 ease-out ${isPlaying ? 'translate-x-[84px]' : 'translate-x-0'}`}
         >
-          {/* Vinyl Grooves */}
-          <div className="w-full h-full rounded-full border border-purple-500/10 flex items-center justify-center">
-            <div className="w-3/4 h-3/4 rounded-full border border-purple-400/15 flex items-center justify-center">
-              {/* Center Vinyl Label with Clean Purple Gradient */}
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-[#5B2EA6] via-[#7B3FE4] to-[#9B6DFF] flex items-center justify-center shadow-inner border border-white/25 relative">
-                {/* Subtle inner concentric ring for vinyl record aesthetic */}
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-white/20 pointer-events-none" />
-              </div>
+          <div className="vinyl w-48 h-48 rounded-full grid place-items-center" style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}>
+            <div className="w-16 h-16 rounded-full bg-[#B79BE8] grid place-items-center">
+              <span className="w-2 h-2 rounded-full bg-[#141018]" />
             </div>
           </div>
-
-          {/* Center spindle hole */}
-          <div className="absolute w-3.5 h-3.5 rounded-full bg-slate-950 border-2 border-[#9B6DFF]/60 z-10" />
         </div>
-
-        {/* Purple Animated Visualizer Bars */}
-        <div className="flex items-center justify-center gap-1.5 h-6 mt-4">
-          {[40, 70, 100, 60, 85, 45, 95, 65, 35].map((height, idx) => (
-            <div
-              key={idx}
-              className={`w-1 rounded-full bg-gradient-to-t from-[#5B2EA6] to-[#9B6DFF] transition-all duration-150 ${
-                isPlaying ? 'opacity-90' : 'opacity-25 h-1.5'
-              }`}
-              style={{
-                height: isPlaying ? `${Math.max(4, (height * (idx % 2 === 0 ? 0.9 : 0.6)))}%` : '4px',
-                animation: isPlaying ? `pulse 0.8s ease-in-out infinite alternate ${idx * 0.1}s` : 'none',
-              }}
-            />
-          ))}
+        <div className="sleeve relative w-full h-full rounded-lg overflow-hidden shadow-[0_18px_40px_-8px_rgba(0,0,0,0.6)] flex items-end p-4">
+          <span className="font-serif italic text-[30px] leading-[0.95]">{currentTrack.title}</span>
         </div>
       </div>
 
-      {/* Track Info */}
-      <div className="text-center space-y-1 w-full max-w-sm">
-        <h3 className="text-lg font-display font-bold text-slate-900 dark:text-slate-100 truncate">
-          {currentTrack.title}
-        </h3>
-        <p className="text-xs font-semibold text-[#9B6DFF] dark:text-purple-300 truncate">
-          {currentTrack.artist} • {currentTrack.album}
-        </p>
-      </div>
+      <div className="mt-7 w-full max-w-[320px]">
+        <h3 className="text-[20px] leading-tight font-bold truncate">{currentTrack.title}</h3>
+        <p className="text-[15px] text-white/75 truncate">{currentTrack.artist}</p>
 
-      {/* Progress Slider */}
-      <div className="w-full max-w-sm space-y-1.5">
         <input
           type="range"
           min="0"
@@ -220,108 +173,72 @@ export const MusicBoxWindow: React.FC = () => {
           step="0.1"
           value={currentTime}
           onChange={handleSeek}
-          className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer music-slider"
+          aria-label="Song position"
+          className="mac-range mac-range-light mt-4"
+          style={{ '--fill': `${(currentTime / (duration || 202)) * 100}%` } as React.CSSProperties}
         />
-        <div className="flex justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
+        <div className="mt-1 flex justify-between text-[11px] tabular-nums text-white/75">
           <span>{formatTime(currentTime)}</span>
-          <span>{formatTime(duration)}</span>
-        </div>
-      </div>
-
-      {/* Playback Controls */}
-      <div className="flex items-center justify-center gap-5">
-        <button
-          onClick={handlePrev}
-          className="p-2.5 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-[#9B6DFF] border border-slate-200 dark:border-slate-700 transition-all shadow-xs"
-          title="Restart / Previous Track"
-          aria-label="Restart / Previous"
-        >
-          <SkipBack className="w-4 h-4" />
-        </button>
-
-        <button
-          onClick={togglePlay}
-          className="p-4 rounded-full bg-gradient-to-tr from-[#5B2EA6] to-[#9B6DFF] hover:brightness-110 text-white transition-transform hover:scale-105 shadow-md shadow-[#5B2EA6]/30"
-          title={isPlaying ? "Pause" : "Play"}
-          aria-label={isPlaying ? "Pause" : "Play"}
-        >
-          {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-        </button>
-
-        <button
-          onClick={handleNext}
-          className="p-2.5 rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-[#9B6DFF] border border-slate-200 dark:border-slate-700 transition-all shadow-xs"
-          title="Restart / Next Track"
-          aria-label="Restart / Next"
-        >
-          <SkipForward className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Volume Control - Fully visible and accessible */}
-      <div className="flex items-center gap-3 w-full max-w-xs pt-1 pb-1">
-        <button
-          onClick={() => setIsMuted(!isMuted)}
-          className="text-slate-500 hover:text-[#9B6DFF] dark:hover:text-purple-300 transition-colors"
-          title={isMuted ? "Unmute" : "Mute"}
-          aria-label={isMuted ? "Unmute" : "Mute"}
-        >
-          {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-        </button>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          value={isMuted ? 0 : volume}
-          onChange={(e) => {
-            setVolume(parseFloat(e.target.value));
-            setIsMuted(false);
-          }}
-          className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer music-slider"
-          aria-label="Volume Control"
-        />
-        <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 w-8 text-right font-medium">
-          {Math.round((isMuted ? 0 : volume) * 100)}%
-        </span>
-      </div>
-
-      {/* Playlist List (Expandable structure for future tracks) */}
-      <div className="w-full max-w-sm pt-4 pb-4 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
-        <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 mb-2">
-          <Music2 className="w-3.5 h-3.5 text-[#9B6DFF]" />
-          <span>Playlist ({playlistData.length} Track{playlistData.length > 1 ? 's' : ''})</span>
+          <span>-{formatTime(duration - currentTime)}</span>
         </div>
 
-        {playlistData.map((track, idx) => (
-          <button
-            key={track.id}
-            onClick={() => {
-              if (currentTrackIndex === idx) {
-                togglePlay();
-              } else {
-                setCurrentTrackIndex(idx);
-                setIsPlaying(true);
-              }
-            }}
-            className={`w-full px-3.5 py-2.5 rounded-xl text-left text-xs flex items-center justify-between transition-colors ${
-              currentTrackIndex === idx
-                ? 'bg-gradient-to-r from-[#5B2EA6] to-[#9B6DFF] text-white font-semibold shadow-xs'
-                : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 truncate">
-              <span className="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center text-[10px] font-serif font-bold">
-                {track.initials || "LH"}
-              </span>
-              <div className="truncate">
-                <p className="truncate font-medium">{track.title}</p>
-                <p className="text-[10px] opacity-80 truncate">{track.artist}</p>
-              </div>
-            </div>
-            <span className="text-[10px] opacity-85 font-mono">{track.durationFormatted || formatTime(duration)}</span>
+        <div className="mt-2 flex items-center justify-center gap-8">
+          <button onClick={handlePrev} aria-label="Previous or restart" title="Previous or restart" className="p-2 hover:opacity-75">
+            <IoPlayBack className="w-7 h-7" />
           </button>
-        ))}
+          <button onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play'} title={isPlaying ? 'Pause' : 'Play'} className="p-1 hover:opacity-80 active:scale-90 transition-transform">
+            {isPlaying ? <IoPause className="w-11 h-11" /> : <IoPlay className="w-11 h-11" />}
+          </button>
+          <button onClick={handleNext} aria-label="Next or restart" title="Next or restart" className="p-2 hover:opacity-75">
+            <IoPlayForward className="w-7 h-7" />
+          </button>
+        </div>
+
+        <div className="mt-3 flex items-center gap-3 text-white/80">
+          <button onClick={() => setIsMuted(!isMuted)} aria-label={isMuted ? 'Unmute' : 'Mute'} title={isMuted ? 'Unmute' : 'Mute'}>
+            {shownVolume === 0 ? <IoVolumeMute className="w-5 h-5" /> : <IoVolumeLow className="w-5 h-5" />}
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value={shownVolume}
+            onChange={(e) => {
+              setVolume(parseFloat(e.target.value));
+              setIsMuted(false);
+            }}
+            aria-label="Volume"
+            className="mac-range mac-range-light"
+            style={{ '--fill': `${shownVolume * 100}%` } as React.CSSProperties}
+          />
+          <IoVolumeHigh className="w-5 h-5 flex-shrink-0" />
+        </div>
+
+        {hasError && <p role="alert" className="mt-4 text-center text-[13px]">This song didn’t load. Press play to try again.</p>}
+
+        {playlistData.length > 1 && (
+          <ul className="mt-4 border-t border-white/20">
+            {playlistData.map((track, idx) => (
+              <li key={track.id}>
+                <button
+                  onClick={() => {
+                    if (currentTrackIndex === idx) {
+                      togglePlay();
+                    } else {
+                      setCurrentTrackIndex(idx);
+                      setIsPlaying(true);
+                    }
+                  }}
+                  className={`w-full py-2 flex justify-between text-[13px] ${currentTrackIndex === idx ? 'font-semibold' : 'text-white/75'}`}
+                >
+                  <span className="truncate">{track.title}</span>
+                  <span className="tabular-nums">{track.durationFormatted}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
