@@ -68,5 +68,11 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // wsm: and wmd: follow the width of the app window (or phone sheet), not the browser
+    ({ addVariant }) => {
+      addVariant('wsm', '@container app-window (min-width: 440px)');
+      addVariant('wmd', '@container app-window (min-width: 620px)');
+    },
+  ],
 }

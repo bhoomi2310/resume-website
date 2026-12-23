@@ -127,6 +127,10 @@
 }
 
 /* App windows */
+.app-window-body {
+  container: app-window / inline-size;
+}
+
 .mac-window {
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.28), 0 12px 30px rgba(0, 0, 0, 0.22);
   transition: box-shadow 0.2s ease;

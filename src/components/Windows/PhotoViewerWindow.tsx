@@ -16,7 +16,7 @@ export const PhotoViewerWindow: React.FC = () => {
       alt={profileData.name}
       draggable={false}
       className={`object-cover ${
-        style === 'Original' ? 'max-w-full max-h-full' : `w-64 h-64 sm:w-80 sm:h-80 ${style === 'Circle' ? 'rounded-full' : ''}`
+        style === 'Original' ? 'max-w-full max-h-full' : `w-64 h-64 wsm:w-80 wsm:h-80 ${style === 'Circle' ? 'rounded-full' : ''}`
       }`}
     />
   );
@@ -24,7 +24,7 @@ export const PhotoViewerWindow: React.FC = () => {
   return (
     <div className={`h-full flex flex-col ${mac.window}`}>
       <div className={`h-12 flex-shrink-0 px-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 ${mac.toolbar}`}>
-        <div className="hidden sm:flex items-center gap-1.5 max-w-[130px]">
+        <div className="hidden wsm:flex items-center gap-1.5 max-w-[130px]">
           <Minus className="w-3.5 h-3.5 opacity-60 flex-shrink-0" />
           <input
             type="range"

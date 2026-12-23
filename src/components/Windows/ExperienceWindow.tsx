@@ -53,8 +53,8 @@ export const ExperienceWindow: React.FC = () => {
   const selected = experiencesData.find((e) => e.id === selectedId) ?? experiencesData[0];
 
   return (
-    <div className={`md:h-full md:flex ${mac.window}`}>
-      <nav aria-label="Roles" className={`hidden md:block w-[250px] flex-shrink-0 overflow-y-auto p-2.5 ${mac.sidebar}`}>
+    <div className={`wmd:h-full wmd:flex ${mac.window}`}>
+      <nav aria-label="Roles" className={`hidden wmd:block w-[250px] flex-shrink-0 overflow-y-auto p-2.5 ${mac.sidebar}`}>
         {groups.map((group) => (
           <div key={group.label} className="mb-3">
             <h3 className={`px-2 pt-1.5 pb-1 text-[11px] font-semibold ${mac.secondary}`}>{group.label}</h3>
@@ -82,11 +82,11 @@ export const ExperienceWindow: React.FC = () => {
       </nav>
 
       {/* Desktop: the selected role. Phones: every role, one after the other. */}
-      <div className="hidden md:block flex-1 min-w-0 overflow-y-auto p-7">
+      <div className="hidden wmd:block flex-1 min-w-0 overflow-y-auto p-7">
         <RoleDetail item={selected} />
         <Timeline selectedId={selected.id} onSelect={setSelectedId} />
       </div>
-      <div className="md:hidden px-5 divide-y divide-black/10 dark:divide-white/10">
+      <div className="wmd:hidden px-5 divide-y divide-black/10 dark:divide-white/10">
         {experiencesData.map((item) => (
           <div key={item.id} className="py-6">
             <RoleDetail item={item} />

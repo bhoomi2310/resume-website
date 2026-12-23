@@ -65,7 +65,7 @@ export const ContactWindow: React.FC<ContactWindowProps> = ({ onOpenApp }) => {
         />
         <h2 className="mt-3 text-[24px] leading-tight font-bold tracking-tight">{profileData.name}</h2>
         <p className={`mt-1 text-[13px] ${mac.secondary}`}>{profileData.subtitle}</p>
-        <div className="mt-5 flex justify-center gap-1 sm:gap-2">
+        <div className="mt-5 flex justify-center gap-1 wsm:gap-2">
           {actions.map(({ label, icon: Icon, onClick, href }) =>
             href ? (
               <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={actionClass}>

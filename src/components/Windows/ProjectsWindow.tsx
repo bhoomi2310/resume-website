@@ -65,8 +65,8 @@ export const ProjectsWindow: React.FC<ProjectsWindowProps> = ({ openId, onOpen }
           className="justify-self-start h-8 pl-1 pr-2 rounded-md flex items-center text-[13px] hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none"
         >
           <ChevronLeft className="w-5 h-5" />
-          <span className="hidden sm:inline">All projects</span>
-          <span className="sr-only sm:hidden">All projects</span>
+          <span className="hidden wsm:inline">All projects</span>
+          <span className="sr-only wsm:hidden">All projects</span>
         </button>
 
         {project ? (
@@ -118,18 +118,18 @@ const StartPage: React.FC<{
 
   // Zigzag: preview on the left, then on the right, and so on (stacked on phones)
   return (
-    <div className="p-5 sm:p-7 space-y-10 md:space-y-12">
+    <div className="p-5 wsm:p-7 space-y-10 wmd:space-y-12">
       {projects.map((p, index) => {
         const flipped = index % 2 === 1;
         return (
           <button
             key={p.id}
             onClick={() => onOpen(p.id)}
-            className={`group w-full grid gap-4 md:gap-7 items-center text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF] focus-visible:ring-offset-4 dark:focus-visible:ring-offset-[#1E1E20] ${
-              flipped ? 'md:grid-cols-[1fr_1.65fr]' : 'md:grid-cols-[1.65fr_1fr]'
+            className={`group w-full grid gap-4 wmd:gap-7 items-center text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF] focus-visible:ring-offset-4 dark:focus-visible:ring-offset-[#1E1E20] ${
+              flipped ? 'wmd:grid-cols-[1fr_1.65fr]' : 'wmd:grid-cols-[1.65fr_1fr]'
             }`}
           >
-            <div className={`${previewFrame} ${flipped ? 'md:order-last' : ''}`}>
+            <div className={`${previewFrame} ${flipped ? 'wmd:order-last' : ''}`}>
               <Preview
                 project={p}
                 sizes="(min-width: 768px) 560px, 92vw"
@@ -172,7 +172,7 @@ const ProjectPage: React.FC<{
       </div>
     )}
 
-    <div className="p-5 sm:p-7">
+    <div className="p-5 wsm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div>
           <h3 className="text-[26px] leading-tight font-bold tracking-tight">{project.name}</h3>
@@ -204,7 +204,7 @@ const ProjectPage: React.FC<{
         </div>
       </div>
 
-      <div className="mt-6 grid md:grid-cols-[1.9fr_1fr] gap-x-10 gap-y-6">
+      <div className="mt-6 grid wmd:grid-cols-[1.9fr_1fr] gap-x-10 gap-y-6">
         <p className="text-[15px] leading-relaxed text-black/80 dark:text-white/80 max-w-[65ch]">
           {project.description}
         </p>

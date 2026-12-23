@@ -41,7 +41,7 @@ const groupColors = ['#5AC8FA', '#BF8CFF', '#32D74B', '#FFD60A', '#FF9F0A', '#FF
 const fileName = (category: string) => category.toLowerCase().replace(/[^a-z]+/g, '-');
 
 const Group: React.FC<{ group: SkillGroup }> = ({ group }) => (
-  <div className="sm:grid sm:grid-cols-[172px_1fr] gap-x-3 py-1.5">
+  <div className="wsm:grid wsm:grid-cols-[172px_1fr] gap-x-3 py-1.5">
     <div className="font-bold" style={{ color: groupColors[skillGroupsData.indexOf(group)] }}>{group.category}</div>
     <div className="flex flex-wrap gap-x-5 gap-y-1">
       {group.skills.map((skill) => {
@@ -147,7 +147,7 @@ export const SkillsWindow: React.FC<{ onOpenApp: (id: WindowId) => void }> = ({ 
   return (
     <div
       onClick={() => inputRef.current?.focus({ preventScroll: true })}
-      className="min-h-full p-4 sm:p-5 bg-[#141416] text-[#EDEDED] font-mono text-[13px] leading-relaxed cursor-text"
+      className="min-h-full p-4 wsm:p-5 bg-[#141416] text-[#EDEDED] font-mono text-[13px] leading-relaxed cursor-text"
     >
       <p className="text-white/60 mb-3">Type help to see what else this terminal can do.</p>
       {entries.map((entry) => (

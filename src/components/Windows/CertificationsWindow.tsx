@@ -40,7 +40,7 @@ export const CertificationsWindow: React.FC = () => {
             Full size
           </a>
         </div>
-        <div className="flex-1 p-4 sm:p-6 grid place-items-center bg-[#E4E4E7] dark:bg-[#161617]">
+        <div className="flex-1 p-4 wsm:p-6 grid place-items-center bg-[#E4E4E7] dark:bg-[#161617]">
           <img
             src={open.certificate}
             alt={`Certificate: ${open.title}, ${open.organization}`}
@@ -53,7 +53,7 @@ export const CertificationsWindow: React.FC = () => {
   }
 
   return (
-    <div ref={rootRef} className={`min-h-full p-5 sm:p-7 ${mac.window}`}>
+    <div ref={rootRef} className={`min-h-full p-5 wsm:p-7 ${mac.window}`}>
       <article className="rounded-2xl overflow-hidden bg-[#7D1D26] text-white shadow-[0_6px_22px_rgba(0,0,0,0.25)]">
         {/* The banner is the top strip of the certificate */}
         <button

@@ -13,26 +13,26 @@ const covers = [
 
 // A Books library: one volume per qualification
 export const EducationWindow: React.FC = () => (
-  <div className={`min-h-full p-6 sm:p-8 ${mac.window}`}>
+  <div className={`min-h-full p-6 wsm:p-8 ${mac.window}`}>
     <h2 className="text-[26px] font-bold tracking-tight">Library</h2>
-    <div className="mt-6 grid sm:grid-cols-3 gap-x-8 gap-y-9">
+    <div className="mt-6 grid wsm:grid-cols-3 gap-x-8 gap-y-9">
       {educationData.map((item, index) => {
         const cover = covers[index];
         return (
-          <article key={item.degree} className="grid grid-cols-[120px_1fr] sm:block gap-5 items-center">
+          <article key={item.degree} className="grid grid-cols-[120px_1fr] wsm:block gap-5 items-center">
             <div
-              className="relative aspect-[5/7] rounded-l-[3px] rounded-r-[7px] overflow-hidden bg-white flex flex-col shadow-[0_10px_22px_-6px_rgba(0,0,0,0.45),0_1px_3px_rgba(0,0,0,0.3)] sm:hover:-translate-y-1.5 transition-transform duration-300"
+              className="relative aspect-[5/7] rounded-l-[3px] rounded-r-[7px] overflow-hidden bg-white flex flex-col shadow-[0_10px_22px_-6px_rgba(0,0,0,0.45),0_1px_3px_rgba(0,0,0,0.3)] wsm:hover:-translate-y-1.5 transition-transform duration-300"
             >
               <img src={cover.crest} alt="" draggable={false} className="h-[56%] w-full object-cover" />
               <div className="flex-1 px-[9%] pt-[8%] text-white" style={{ backgroundColor: cover.color }}>
-                <p className="text-[17px] sm:text-[22px] leading-none font-serif italic font-semibold">{cover.title}</p>
-                <p className="mt-1.5 text-[11px] sm:text-[12px] leading-snug">{cover.subtitle}</p>
+                <p className="text-[17px] wsm:text-[22px] leading-none font-serif italic font-semibold">{cover.title}</p>
+                <p className="mt-1.5 text-[11px] wsm:text-[12px] leading-snug">{cover.subtitle}</p>
               </div>
               {/* Spine crease */}
               <span className="absolute inset-y-0 left-0 w-[7%] bg-gradient-to-r from-black/25 via-white/20 to-black/15" />
             </div>
 
-            <div className="sm:mt-4">
+            <div className="wsm:mt-4">
               {item.score ? (
                 <p className="text-[22px] leading-none font-bold tracking-tight">{item.score}</p>
               ) : (

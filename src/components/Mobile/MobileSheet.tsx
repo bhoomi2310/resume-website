@@ -67,7 +67,7 @@ export const MobileSheet: React.FC<MobileSheetProps> = ({
             </div>
 
             {/* Sheet Scrollable Body */}
-            <div className="flex-1 overflow-y-auto overscroll-contain">
+            <div className="app-window-body flex-1 overflow-y-auto overscroll-contain">
               {children}
             </div>
           </motion.div>

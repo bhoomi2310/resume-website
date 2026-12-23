@@ -29,7 +29,7 @@ export const ResumeWindow: React.FC = () => (
     </div>
 
     <div className="flex-1 min-h-0 flex">
-      <aside aria-hidden="true" className={`hidden md:block w-[132px] flex-shrink-0 p-3 text-center ${mac.sidebar}`}>
+      <aside aria-hidden="true" className={`hidden wmd:block w-[132px] flex-shrink-0 p-3 text-center ${mac.sidebar}`}>
         <div className="p-1 rounded-lg bg-[#0A6CFF]/25">
           <img src={resumeThumb} alt="" draggable={false} className="w-full" />
         </div>
