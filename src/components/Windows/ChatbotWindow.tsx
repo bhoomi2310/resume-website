@@ -84,8 +84,8 @@ export const ChatbotWindow: React.FC = () => {
     }
 
     // 6. Projects
-    if (q.includes('project') || q.includes('built') || q.includes('apps') || q.includes('dsabuddy') || q.includes('wajah') || q.includes('workmark') || q.includes('epsilon')) {
-      return "Bhoomi has built several notable platforms: DSABuddy (PERN placement prep platform serving 1,000+ active users at dsabuddy.xyz), Wajah (serverless AWS SAM pollution control room with Strands AI assistant), WorkMark (MERN micro-internship platform with Azure OpenAI verification), and Epsilon (Adobe Express AI compliance tool, Grand Finalist).";
+    if (q.includes('project') || q.includes('built') || q.includes('apps') || q.includes('dsabuddy') || q.includes('wajah') || q.includes('workmark') || q.includes('epsilon') || q.includes('gupshup') || q.includes('naksha')) {
+      return "Bhoomi has built several notable platforms: DSABuddy (PERN placement prep platform serving 1,000+ active users at dsabuddy.com), Wajah (serverless AWS SAM pollution control room with Strands AI assistant), Gupshup (a private year in review for WhatsApp and Instagram chats), WorkMark (MERN micro-internship platform with Azure OpenAI verification), Naksha (navigation for Indian roads), and Epsilon (Adobe Express AI compliance tool, Grand Finalist).";
     }
 
     // 7. Technical Skills & Stack
@@ -100,7 +100,7 @@ export const ChatbotWindow: React.FC = () => {
 
     // 9. Achievements & Hackathons
     if (q.includes('achievement') || q.includes('award') || q.includes('hackathon') || q.includes('rank') || q.includes('win') || q.includes('contest')) {
-      return "Her key achievements include Grand Finalist in Adobe Express Add-ons Hackathon (Epsilon), Semi-Finalist in DTU brAInwave'24 (Medeliver), Top 75 Coders in Amazon Hack On 2026, and Semi-Finalist in Flipkart GRID 8.0.";
+      return "Her key achievements include Grand Finalist in Adobe Express Add-ons Hackathon (Epsilon), Semi-Finalist in DTU brAInwave'24, Top 75 Coders in Amazon Hack On 2026, and Semi-Finalist in Flipkart GRID 8.0.";
     }
 
     // 10. Target Roles & Hiring

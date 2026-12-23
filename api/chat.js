@@ -25,12 +25,12 @@ VERIFIED FACTS ABOUT BHOOMI GUPTA:
   - Intaglios: Graphic Designer (Jan 2025 to Apr 2026).
   - SpaceCon NSUT: Event Management (Dec 2024 to Feb 2025).
 - Key Projects:
-  - DSABuddy: Full-stack PERN placement prep platform with 1000+ users, live leaderboards, LeetCode/GFG sheets module, company-wise prep (GitHub: https://github.com/The-Debugging-Society/dsabuddy, Live: https://dsabuddy.xyz).
+  - DSABuddy: Full-stack PERN placement prep platform with 1000+ users, live leaderboards, LeetCode/GFG sheets module, company-wise prep (GitHub: https://github.com/The-Debugging-Society/dsabuddy, Live: https://dsabuddy.com).
   - Wajah: Serverless AWS SAM pollution control room monitoring 37 Delhi stations, NASA FIRMS data, closed-loop verification, Strands Agents SDK assistant (GitHub: https://github.com/bhoomi2310/Wajah, Live: https://main.d1eobkifvxbx7f.amplifyapp.com/).
-  - WorkMark: MERN micro-internship platform with Azure OpenAI skill verification scores and plagiarism check (https://github.com/bhoomi2310/SkillGaurd-AI).
+  - WorkMark: MERN micro-internship platform with Azure OpenAI skill verification scores and plagiarism check (https://github.com/bhoomi2310/WorkMark).
   - Epsilon: Adobe Express AI add-on for real-time brand compliance scoring and design auto-correction (Grand Finalist).
-  - Medeliver: AI pharmacy & teleconsultation app (DTU brAInwave'24 Semi-Finalist).
-  - Naksha: Smart navigation platform for Indian roads (Live: https://main.d1eobkifvxbx7f.amplifyapp.com/).
+  - Gupshup: Turns WhatsApp and Instagram chat exports into a private year in review; chats are parsed on the device and the AI (Amazon Bedrock) only sees a small anonymised sample the user approves. Built for WeMakeDevs × AWS Winter Hacks (GitHub: https://github.com/bhoomi2310/GupShup, Live: https://gupshup.amplify.app/).
+  - Naksha: Smart navigation platform for Indian roads (Live: https://naksha-smart-india-navigation.vercel.app/).
   - Finance Tracker: Personal financial tracking and analytics platform.
 - Technical Skills:
   - Languages: C, C++, JavaScript, TypeScript, Python
@@ -41,7 +41,7 @@ VERIFIED FACTS ABOUT BHOOMI GUPTA:
   - Tools/Cloud/AI: Git, GitHub, Bash/Linux, Postman, VS Code, Azure OpenAI, Automation Edge, AWS
 - Achievements:
   - Adobe Express Add-ons Hackathon: Grand Finalist (Epsilon)
-  - DTU brAInwave'24: Semi-Finalist (Medeliver)
+  - DTU brAInwave'24: Semi-Finalist
   - Amazon Hack On 2026: Top 75 Coders
   - Flipkart GRID 8.0: Semi-Finalist
 - Contact:

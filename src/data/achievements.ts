@@ -23,7 +23,6 @@ export const achievementsData: AchievementItem[] = [
     id: "dtu-brainwave",
     title: "Semi-Finalist",
     organization: "DTU brAInwave'24",
-    projectOrNote: "Developed Medeliver, an AI-enabled pharmacy and teleconsultation app with chatbot-driven prescription workflows.",
     type: "AI Hackathon",
     badge: "Semi-Finalist"
   },

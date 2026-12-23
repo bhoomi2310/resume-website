@@ -14,7 +14,7 @@ A desktop portfolio experience inspired by macOS, built with **React**, **Vite**
   - Frosted Glass Windows (`mac-glass`) with purple traffic lights, draggable headers, z-index focus stacking, minimize to dock, maximize, and Esc key close.
 - **Applications & Windows**:
   - **About Me**: Warm first-person bio, verified academic facts (NSUT ICE 2024–2028), role targeting.
-  - **Projects**: Finder-style folder window with search bar, view toggles, category filtering, tech stack chips, and GitHub/Live links (DSABuddy, Wajah, WorkMark, Epsilon, Medeliver, Naksha, Finance Tracker).
+  - **Projects**: Safari-style window with landing page previews, search, and a page per project with GitHub/Live links (DSABuddy, Wajah, Gupshup, WorkMark, Epsilon, Naksha, Finance Tracker).
   - **Experience**: Vertical timeline layout (newest first) featuring Genpact (Agentic AI Intern), RITES Ltd. (IT Intern), The Debugging Society, IEEE NSUT, TEDxNSUT, Intaglios, and SpaceCon.
   - **Skills**: Grouped capability chips for Languages, Frontend, Backend, Databases, Core CS, and Tools/Cloud/AI.
   - **Education**: Detailed academic cards for NSUT, Amity Pushp Vihar (94.4%), and Amity Sec 46 Gurugram (99.4%).

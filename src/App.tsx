@@ -46,8 +46,8 @@ const INITIAL_WINDOWS: Record<WindowId, WindowState> = {
     isMinimized: false,
     isMaximized: false,
     zIndex: 11,
-    defaultPosition: { x: 160, y: 65 },
-    defaultSize: { width: 840, height: 580 },
+    defaultPosition: { x: 120, y: 44 },
+    defaultSize: { width: 980, height: 660 },
   },
   experience: {
     id: 'experience',

@@ -40,7 +40,7 @@ PROJECTS:
 1. DSABuddy (Placement Preparation Platform):
    - Full-stack PERN platform serving 1000+ college users with live leaderboards, company-wise interview prep, interview forums and DSA progress tracking.
    - Sheets module scrapes and structures LeetCode and GFG links; Company Mines, onboarding flows, Multer + Cloudinary media pipeline, Tailwind CSS and shadcn/ui.
-   - GitHub: https://github.com/The-Debugging-Society/dsabuddy, Live: https://dsabuddy.xyz
+   - GitHub: https://github.com/The-Debugging-Society/dsabuddy, Live: https://dsabuddy.com
 2. Wajah (Pollution Control Room with Closed-Loop Verification):
    - Serverless AWS SAM platform monitoring 37 Delhi stations hourly with EventBridge and Lambda, diagnosing spike causes using sensor and NASA FIRMS data.
    - Runs each work order through Step Functions, SNS, DynamoDB and S3 to verify the fix with sensor data 3 hours later.
@@ -49,20 +49,22 @@ PROJECTS:
 3. WorkMark (AI-Powered Micro-Internship & Skill Verification Platform):
    - MERN platform where companies post micro-tasks and students submit work.
    - JWT role access, bcryptjs auth, MongoDB; Azure OpenAI (GPT-4) generates skill-verification scores, per-skill breakdowns, resume bullets and plagiarism risk.
-   - GitHub: https://github.com/bhoomi2310/SkillGaurd-AI
+   - GitHub: https://github.com/bhoomi2310/WorkMark
 4. Epsilon:
    - AI add-on for Adobe Express doing real-time brand compliance scoring and automated design correction.
    - Adobe Express Add-ons Hackathon Grand Finalist.
    - GitHub: https://github.com/bhoomi2310/Epsilon, Live: https://epsilon-iota.vercel.app/
-5. Medeliver:
-   - AI-enabled pharmacy and teleconsultation app with chatbot-driven prescription workflows.
-   - DTU brAInwave'24 Semi-Finalist.
+5. Gupshup:
+   - Turns WhatsApp and Instagram chat exports into a private year in review, for groups and DMs, with a cross-app comparison.
+   - Chats are parsed on the device; the AI (Amazon Bedrock) only sees a small anonymised sample the user approves. React, TypeScript, AWS SAM, Lambda, DynamoDB.
+   - Built for WeMakeDevs × AWS Winter Hacks.
+   - GitHub: https://github.com/bhoomi2310/GupShup, Live: https://gupshup.amplify.app/
 6. Naksha:
    - Smart navigation platform for Indian roads taking road quality, traffic, and safety into account.
-   - GitHub: https://github.com/bhoomi2310/Naksha-Smart-India-Navigation, Live: https://main.d1eobkifvxbx7f.amplifyapp.com/
+   - GitHub: https://github.com/bhoomi2310/Naksha-Smart-India-Navigation, Live: https://naksha-smart-india-navigation.vercel.app/
 7. Finance Tracker:
    - Expense tracking and financial visualization platform with real-time analytics.
-   - GitHub: https://github.com/bhoomi2310/finance-tracker
+   - GitHub: https://github.com/bhoomi2310/finance-tracker, Live: https://finance-tracker-i9yb.vercel.app/
 
 TECHNICAL SKILLS:
 - Languages: C, C++, JavaScript, TypeScript, Python
@@ -74,7 +76,7 @@ TECHNICAL SKILLS:
 
 ACHIEVEMENTS:
 - Adobe Express Add-ons Hackathon: Grand Finalist (Epsilon)
-- DTU brAInwave'24: Semi-Finalist (Medeliver)
+- DTU brAInwave'24: Semi-Finalist
 - Amazon Hack On 2026: Top 75 coders
 - Flipkart GRID 8.0: Semi-Finalist
 
