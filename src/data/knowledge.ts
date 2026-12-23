@@ -9,7 +9,7 @@ BIO & EDUCATION:
 - Education: Third-year B.Tech student in Instrumentation and Control Engineering (ICE) at Netaji Subhas University of Technology (NSUT), Delhi (2024 to 2028).
 - Class XII: Amity International School, Pushp Vihar (2024), 94.4%
 - Class X: Amity International School, Sector 46, Gurugram (2022), 99.4%
-- Target Roles: Software Development Engineer (SDE), Data Analyst, and Cloud / AI roles.
+- Target Roles: Software Development Engineer (SDE), AI Engineer, Product Manager, Data Analyst and Business Analyst.
 - Focus: Full-stack applications, data analytics, and agentic AI systems.
 
 WORK EXPERIENCE:
@@ -41,27 +41,26 @@ PROJECTS:
    - Full-stack PERN platform serving 1000+ college users with live leaderboards, company-wise interview prep, interview forums and DSA progress tracking.
    - Sheets module scrapes and structures LeetCode and GFG links; Company Mines, onboarding flows, Multer + Cloudinary media pipeline, Tailwind CSS and shadcn/ui.
    - GitHub: https://github.com/The-Debugging-Society/dsabuddy, Live: https://dsabuddy.com
-2. Wajah (Pollution Control Room with Closed-Loop Verification):
+2. WorkMark (AI-Powered Micro-Internship & Skill Verification Platform):
+   - MERN platform where companies post micro-tasks and students submit work.
+   - JWT role access, bcryptjs auth, MongoDB; Azure OpenAI (GPT-4) generates skill-verification scores, per-skill breakdowns, resume bullets and plagiarism risk.
+   - GitHub: https://github.com/bhoomi2310/WorkMark
+3. Naksha:
+   - Smart navigation platform for Indian roads taking road quality, traffic, and safety into account.
+   - GitHub: https://github.com/bhoomi2310/Naksha-Smart-India-Navigation, Live: https://naksha-smart-india-navigation.vercel.app/
+4. Wajah (Pollution Control Room with Closed-Loop Verification):
    - Serverless AWS SAM platform monitoring 37 Delhi stations hourly with EventBridge and Lambda, diagnosing spike causes using sensor and NASA FIRMS data.
    - Runs each work order through Step Functions, SNS, DynamoDB and S3 to verify the fix with sensor data 3 hours later.
    - Hindi/English AI assistant built with Strands Agents SDK (9 data tools, Bedrock-ready); verification method stress-tested, with a published false-success rate of 1 in 5.
    - GitHub: https://github.com/bhoomi2310/Wajah, Live: https://main.d1eobkifvxbx7f.amplifyapp.com/
-3. WorkMark (AI-Powered Micro-Internship & Skill Verification Platform):
-   - MERN platform where companies post micro-tasks and students submit work.
-   - JWT role access, bcryptjs auth, MongoDB; Azure OpenAI (GPT-4) generates skill-verification scores, per-skill breakdowns, resume bullets and plagiarism risk.
-   - GitHub: https://github.com/bhoomi2310/WorkMark
-4. Epsilon:
-   - AI add-on for Adobe Express doing real-time brand compliance scoring and automated design correction.
-   - Adobe Express Add-ons Hackathon Grand Finalist.
-   - GitHub: https://github.com/bhoomi2310/Epsilon, Live: https://epsilon-iota.vercel.app/
 5. Gupshup:
    - Turns WhatsApp and Instagram chat exports into a private year in review, for groups and DMs, with a cross-app comparison.
    - Chats are parsed on the device; the AI (Amazon Bedrock) only sees a small anonymised sample the user approves. React, TypeScript, AWS SAM, Lambda, DynamoDB.
-   - Built for WeMakeDevs × AWS Winter Hacks.
    - GitHub: https://github.com/bhoomi2310/GupShup, Live: https://gupshup.amplify.app/
-6. Naksha:
-   - Smart navigation platform for Indian roads taking road quality, traffic, and safety into account.
-   - GitHub: https://github.com/bhoomi2310/Naksha-Smart-India-Navigation, Live: https://naksha-smart-india-navigation.vercel.app/
+6. Epsilon:
+   - AI add-on for Adobe Express doing real-time brand compliance scoring and automated design correction.
+   - Adobe Express Add-ons Hackathon Grand Finalist.
+   - GitHub: https://github.com/bhoomi2310/Epsilon, Live: https://epsilon-iota.vercel.app/
 7. Finance Tracker:
    - Expense tracking and financial visualization platform with real-time analytics.
    - GitHub: https://github.com/bhoomi2310/finance-tracker, Live: https://finance-tracker-i9yb.vercel.app/

@@ -13,4 +13,6 @@ export const mac = {
   link: 'text-[#0060DF] dark:text-[#5AA5FF] hover:underline',
 };
 
-export const searchShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+export const searchShortcut = isMac ? '⌘K' : 'Ctrl K';
+export const optionKey = (key: string) => (isMac ? `⌥${key}` : `Alt ${key}`);

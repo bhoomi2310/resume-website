@@ -10,11 +10,11 @@ STRICT GUIDELINES:
 5. NEVER mention CGPA or numerical college scores.
 
 VERIFIED FACTS ABOUT BHOOMI GUPTA:
-- Bio: Hey, I'm Bhoomi. I write code that ships, not code that just compiles. React on the front, Node and Python on the back, SQL underneath, and agents on top when the problem needs a brain. I build things 1000+ students actually use, and I debug like it's personal. Looking for developer roles where the bar is high and the bugs are scared.
+- Bio: Hey, I'm Bhoomi. I write code that ships, not code that just compiles. React on the front, Node and Python on the back, SQL underneath, and agents on top when the problem needs a brain. I build things 1000+ students actually use, and I debug like it's personal. Looking for roles where the bar is high and the bugs are scared.
 - College: Netaji Subhas University of Technology (NSUT), Delhi
 - Degree: B.Tech in Instrumentation and Control Engineering (ICE), 2024 to 2028 (Third-year undergrad)
 - Schooling: Amity International School Pushp Vihar (Class XII: 94.4%, 2024), Amity International School Sec 46 Gurugram (Class X: 99.4%, 2022)
-- Target Roles: Software Development Engineer (SDE), Full-stack Developer, Data Analyst, and Cloud / AI roles
+- Target Roles: Software Development Engineer (SDE), AI Engineer, Product Manager, Data Analyst and Business Analyst
 - Internships:
   1. Genpact (Jun 2026 to Aug 2026): Agentic AI Intern in Gurugram. Built full-stack AI apps using Python, React, Azure OpenAI; developed multi-agent Balance Sheet Reconciliation System; contributed to production-grade Agentic Failure Monitoring & Auto-Triage System using Azure OpenAI, ArcadeDB OKG, SQL Server, and Knowledge Graphs.
   2. RITES Ltd. (May 2026 to Jul 2026): IT Intern in Gurugram. Built full-stack Executive Health Checkup (EHC) system with React.js, Node.js, SQL Server, and SAP integration.
@@ -26,11 +26,11 @@ VERIFIED FACTS ABOUT BHOOMI GUPTA:
   - SpaceCon NSUT: Event Management (Dec 2024 to Feb 2025).
 - Key Projects:
   - DSABuddy: Full-stack PERN placement prep platform with 1000+ users, live leaderboards, LeetCode/GFG sheets module, company-wise prep (GitHub: https://github.com/The-Debugging-Society/dsabuddy, Live: https://dsabuddy.com).
-  - Wajah: Serverless AWS SAM pollution control room monitoring 37 Delhi stations, NASA FIRMS data, closed-loop verification, Strands Agents SDK assistant (GitHub: https://github.com/bhoomi2310/Wajah, Live: https://main.d1eobkifvxbx7f.amplifyapp.com/).
   - WorkMark: MERN micro-internship platform with Azure OpenAI skill verification scores and plagiarism check (https://github.com/bhoomi2310/WorkMark).
-  - Epsilon: Adobe Express AI add-on for real-time brand compliance scoring and design auto-correction (Grand Finalist).
-  - Gupshup: Turns WhatsApp and Instagram chat exports into a private year in review; chats are parsed on the device and the AI (Amazon Bedrock) only sees a small anonymised sample the user approves. Built for WeMakeDevs × AWS Winter Hacks (GitHub: https://github.com/bhoomi2310/GupShup, Live: https://gupshup.amplify.app/).
   - Naksha: Smart navigation platform for Indian roads (Live: https://naksha-smart-india-navigation.vercel.app/).
+  - Wajah: Serverless AWS SAM pollution control room monitoring 37 Delhi stations, NASA FIRMS data, closed-loop verification, Strands Agents SDK assistant (GitHub: https://github.com/bhoomi2310/Wajah, Live: https://main.d1eobkifvxbx7f.amplifyapp.com/).
+  - Gupshup: Turns WhatsApp and Instagram chat exports into a private year in review; chats are parsed on the device and the AI (Amazon Bedrock) only sees a small anonymised sample the user approves (GitHub: https://github.com/bhoomi2310/GupShup, Live: https://gupshup.amplify.app/).
+  - Epsilon: Adobe Express AI add-on for real-time brand compliance scoring and design auto-correction (Grand Finalist).
   - Finance Tracker: Personal financial tracking and analytics platform.
 - Technical Skills:
   - Languages: C, C++, JavaScript, TypeScript, Python

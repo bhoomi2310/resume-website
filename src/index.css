@@ -50,22 +50,6 @@
 }
 
 /* Glassmorphism system */
-.mac-glass {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
-}
-
-.dark .mac-glass {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
-}
-
 .mac-dock-glass {
   background: rgba(255, 255, 255, 0.32);
   backdrop-filter: blur(24px) saturate(125%);

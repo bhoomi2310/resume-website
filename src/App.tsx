@@ -394,6 +394,28 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [isSpotlightOpen, isQuickView]);
 
+  // Menu shortcuts use Option (Alt), because browsers keep Cmd+T, Cmd+R and Cmd+W for
+  // themselves. They stay off while typing, where Option adds special characters.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.repeat) return;
+      if ((e.target as HTMLElement).closest?.('input, textarea, [contenteditable="true"]')) return;
+      const actions: Record<string, () => void> = {
+        KeyI: () => openApp('about'),
+        KeyR: () => openApp('resume'),
+        KeyQ: openQuickView,
+        KeyT: toggleTheme,
+        KeyW: closeAllWindows,
+      };
+      const action = actions[e.code];
+      if (!action) return;
+      e.preventDefault();
+      action();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   const openWindowIds = (Object.keys(windows) as WindowId[]).filter(
     (key) => windows[key].isOpen
   );
@@ -478,6 +500,13 @@ export default function App() {
             onCloseAll={closeAllWindows}
             onQuickView={openQuickView}
             onSearch={() => setIsSpotlightOpen(true)}
+            activeWindow={
+              focusedWindowId && {
+                minimize: () => minimizeWindow(focusedWindowId),
+                zoom: () => maximizeWindow(focusedWindowId),
+                close: () => closeWindow(focusedWindowId),
+              }
+            }
           />
 
           {/* Desktop Icons */}

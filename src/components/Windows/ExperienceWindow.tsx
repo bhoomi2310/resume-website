@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { experiencesData, ExperienceItem } from '../../data/experience';
+import genpactLogo from '../../assets/genpact.webp';
+import ritesLogo from '../../assets/rites.webp';
 import debuggingLogo from '../../assets/debugging.png';
 import ieeeLogo from '../../assets/ieee.png';
 import tedxLogo from '../../assets/tedx.png';
@@ -8,6 +10,8 @@ import spaceconLogo from '../../assets/spacecon.png';
 import { mac } from '../UI/mac';
 
 const logos: Record<string, string> = {
+  genpact: genpactLogo,
+  rites: ritesLogo,
   'debugging-society': debuggingLogo,
   'ieee-nsut': ieeeLogo,
   'tedx-nsut': tedxLogo,

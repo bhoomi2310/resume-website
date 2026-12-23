@@ -13,10 +13,6 @@ interface QuickViewProps {
   onOpenApp: (id: WindowId, projectId?: string | null) => void;
 }
 
-// Shown with a picture; the rest follow as a short list
-const TOP_PROJECTS = ['dsabuddy', 'epsilon', 'gupshup', 'naksha'];
-const topProjects = projectsData.filter((p) => TOP_PROJECTS.includes(p.id));
-const otherProjects = projectsData.filter((p) => !TOP_PROJECTS.includes(p.id));
 const internships = experiencesData.filter((e) => e.category === 'internship');
 const otherRoles = experiencesData.filter((e) => e.category !== 'internship');
 
@@ -63,7 +59,7 @@ export const QuickView: React.FC<QuickViewProps> = ({ onClose, onOpenApp }) => {
 
         <Section title="Projects">
           <div className="space-y-8">
-            {topProjects.map((p) => (
+            {projectsData.map((p) => (
               <article key={p.id} className="grid sm:grid-cols-[230px_1fr] gap-x-6 gap-y-3 items-start">
                 <img
                   src={p.image.small}
@@ -87,14 +83,6 @@ export const QuickView: React.FC<QuickViewProps> = ({ onClose, onOpenApp }) => {
               </article>
             ))}
           </div>
-          <ul className="mt-8 space-y-3 text-[14px] leading-relaxed">
-            {otherProjects.map((p) => (
-              <li key={p.id}>
-                <button onClick={() => onOpenApp('projects', p.id)} className={`font-semibold ${mac.link}`}>{p.name}</button>
-                <span className={`block ${mac.secondary}`}>{p.feature}.</span>
-              </li>
-            ))}
-          </ul>
         </Section>
 
         <Section title="Experience">

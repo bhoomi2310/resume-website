@@ -58,7 +58,7 @@ export const ChatbotWindow: React.FC = () => {
       q === 'who' ||
       q === 'about'
     ) {
-      return "Hey, I'm Bhoomi! I write code that ships, not code that just compiles. I'm a 3rd-year B.Tech undergrad at NSUT Delhi, with experience building autonomous Agentic AI systems at Genpact and full-stack software at RITES. I build things 1,000+ students actually use (like DSABuddy), and I debug like it's personal. Looking for developer roles where the bar is high and the bugs are scared!";
+      return "Hey, I'm Bhoomi! I write code that ships, not code that just compiles. I'm a 3rd-year B.Tech undergrad at NSUT Delhi, with experience building autonomous Agentic AI systems at Genpact and full-stack software at RITES. I build things 1,000+ students actually use (like DSABuddy), and I debug like it's personal. Looking for roles where the bar is high and the bugs are scared!";
     }
 
     // 2. Greetings
@@ -86,7 +86,7 @@ export const ChatbotWindow: React.FC = () => {
 
     // 6. Projects
     if (q.includes('project') || q.includes('built') || q.includes('apps') || q.includes('dsabuddy') || q.includes('wajah') || q.includes('workmark') || q.includes('epsilon') || q.includes('gupshup') || q.includes('naksha')) {
-      return "Bhoomi has built several notable platforms: DSABuddy (PERN placement prep platform serving 1,000+ active users at dsabuddy.com), Wajah (serverless AWS SAM pollution control room with Strands AI assistant), Gupshup (a private year in review for WhatsApp and Instagram chats), WorkMark (MERN micro-internship platform with Azure OpenAI verification), Naksha (navigation for Indian roads), and Epsilon (Adobe Express AI compliance tool, Grand Finalist).";
+      return "Bhoomi has built several notable platforms: DSABuddy (PERN placement prep platform serving 1,000+ active users at dsabuddy.com), WorkMark (MERN micro-internship platform with Azure OpenAI verification), Naksha (navigation for Indian roads), Wajah (serverless AWS SAM pollution control room with Strands AI assistant), Gupshup (a private year in review for WhatsApp and Instagram chats), Epsilon (Adobe Express AI compliance tool, Grand Finalist), and Finance Tracker (budgeting and expense analytics).";
     }
 
     // 7. Technical Skills & Stack
@@ -105,8 +105,8 @@ export const ChatbotWindow: React.FC = () => {
     }
 
     // 10. Target Roles & Hiring
-    if (q.includes('role') || q.includes('target') || q.includes('analyst') || q.includes('sde') || q.includes('hiring') || q.includes('looking for') || q.includes('open to')) {
-      return "Bhoomi is targeting Software Development Engineer (SDE), Full-stack Developer, Data Analyst, and Cloud / AI engineering roles where she can build high-impact production systems.";
+    if (q.includes('role') || q.includes('target') || q.includes('analyst') || q.includes('product manager') || q.includes('sde') || q.includes('hiring') || q.includes('looking for') || q.includes('open to')) {
+      return "Bhoomi is targeting SDE, AI Engineer, Product Manager, Data Analyst and Business Analyst roles.";
     }
 
     // 11. Contact & Socials

@@ -13,7 +13,7 @@ const specs = [
   ['Degree', profileData.degree],
   ['Batch', profileData.gradYear.replace(' - ', ' to ')],
   ['Based in', profileData.location],
-  ['Looking for', 'SDE, Data Analyst, and Cloud / AI roles'],
+  ['Looking for', profileData.roleTarget],
 ];
 
 // Laid out like "About This Mac"

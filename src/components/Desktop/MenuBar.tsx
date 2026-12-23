@@ -1,8 +1,81 @@
 import React, { useState, useEffect } from 'react';
 import { IoBatteryFull, IoMoon, IoSunny, IoVolumeMedium, IoWifi } from 'react-icons/io5';
 import { Search } from 'lucide-react';
-import { searchShortcut } from '../UI/mac';
+import { optionKey, searchShortcut } from '../UI/mac';
+import { WindowId } from '../../types';
 import { FaApple } from 'react-icons/fa';
+
+type MenuEntry = 'separator' | { label: string; shortcut?: string; disabled?: boolean; run: () => void };
+
+const sections: [WindowId, string][] = [
+  ['about', 'About Me'],
+  ['projects', 'Projects'],
+  ['experience', 'Experience'],
+  ['skills', 'Skills'],
+  ['education', 'Education'],
+  ['certifications', 'Achievements'],
+  ['contact', 'Contact'],
+  ['resume', 'Resume'],
+];
+
+// A menu bar title with its dropdown
+const Menu: React.FC<{
+  title: React.ReactNode;
+  label: string;
+  entries: MenuEntry[];
+  isOpen: boolean;
+  onToggle: () => void;
+  onHover: () => void;
+  onClose: () => void;
+  className?: string;
+}> = ({ title, label, entries, isOpen, onToggle, onHover, onClose, className = '' }) => (
+  <div className={`relative ${className}`}>
+    <button
+      onClick={onToggle}
+      onMouseEnter={onHover}
+      aria-label={label}
+      aria-haspopup="menu"
+      aria-expanded={isOpen}
+      className={`relative z-50 flex items-center gap-1.5 px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF] ${
+        isOpen ? 'bg-black/10 dark:bg-white/15' : ''
+      }`}
+    >
+      {title}
+    </button>
+    {isOpen && (
+      <>
+        <div className="fixed inset-x-0 top-0 h-screen z-40" onClick={onClose} />
+        <div
+          role="menu"
+          aria-label={label}
+          className="absolute top-7 left-0 w-60 p-1.5 rounded-xl z-50 bg-[#F4F4F6] dark:bg-[#2A2A2C] ring-1 ring-black/15 dark:ring-white/20 shadow-[0_12px_34px_rgba(0,0,0,0.35)]"
+        >
+          {entries.map((entry, index) =>
+            entry === 'separator' ? (
+              <div key={index} className="my-1 mx-2.5 border-t border-black/10 dark:border-white/15" />
+            ) : (
+              <button
+                key={entry.label}
+                role="menuitem"
+                disabled={entry.disabled}
+                onClick={() => {
+                  onClose();
+                  entry.run();
+                }}
+                className="group w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white focus:outline-none focus-visible:bg-[#0A6CFF] focus-visible:text-white flex items-center justify-between disabled:opacity-40 disabled:pointer-events-none"
+              >
+                <span>{entry.label}</span>
+                {entry.shortcut && (
+                  <span className="text-[12px] text-black/55 dark:text-white/60 group-hover:text-white">{entry.shortcut}</span>
+                )}
+              </button>
+            )
+          )}
+        </div>
+      </>
+    )}
+  </div>
+);
 
 interface MenuBarProps {
   activeAppName?: string;
@@ -13,6 +86,8 @@ interface MenuBarProps {
   onCloseAll: () => void;
   onQuickView: () => void;
   onSearch: () => void;
+  /** Controls for the window in front, if there is one */
+  activeWindow: { minimize: () => void; zoom: () => void; close: () => void } | null;
 }
 
 export const MenuBar: React.FC<MenuBarProps> = ({
@@ -24,10 +99,11 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   onCloseAll,
   onQuickView,
   onSearch,
+  activeWindow,
 }) => {
   const [timeStr, setTimeStr] = useState<string>("");
   const [dateStr, setDateStr] = useState<string>("");
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<'apple' | 'app' | null>(null);
 
   useEffect(() => {
     const updateTime = () => {
@@ -51,109 +127,73 @@ export const MenuBar: React.FC<MenuBarProps> = ({
     return () => clearInterval(interval);
   }, []);
 
+  // Escape closes the menu, not the window behind it
+  useEffect(() => {
+    if (!openMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOpenMenu(null);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [openMenu]);
+
+  const menuProps = (id: 'apple' | 'app') => ({
+    isOpen: openMenu === id,
+    onToggle: () => setOpenMenu(openMenu === id ? null : id),
+    // Once one menu is open, moving across the bar switches between them
+    onHover: () => openMenu && setOpenMenu(id),
+    onClose: () => setOpenMenu(null),
+  });
+
+  const appleMenu: MenuEntry[] = [
+    { label: 'About This Portfolio', shortcut: optionKey('I'), run: () => onOpenApp('about') },
+    { label: 'View Resume', shortcut: optionKey('R'), run: () => onOpenApp('resume') },
+    { label: 'Quick View', shortcut: optionKey('Q'), run: onQuickView },
+    { label: 'Search', shortcut: searchShortcut, run: onSearch },
+    'separator',
+    { label: `Switch to ${isDark ? 'Light' : 'Dark'} Mode`, shortcut: optionKey('T'), run: onToggleTheme },
+    'separator',
+    { label: 'Close All Windows', shortcut: optionKey('W'), disabled: openCount === 0, run: onCloseAll },
+    { label: 'Restart Desktop', run: () => window.location.reload() },
+  ];
+
+  const appMenu: MenuEntry[] = [
+    ...sections.map(([id, label]) => ({ label, run: () => onOpenApp(id) })),
+    ...(activeWindow
+      ? ([
+          'separator',
+          { label: 'Minimize Window', run: activeWindow.minimize },
+          { label: 'Zoom Window', run: activeWindow.zoom },
+          { label: 'Close Window', shortcut: 'Esc', run: activeWindow.close },
+        ] as MenuEntry[])
+      : []),
+  ];
+
   return (
     <header className="fixed top-0 left-0 right-0 h-7 z-50 mac-menu-glass flex items-center justify-between px-3 text-[13px] text-black/85 dark:text-white/95 select-none font-medium whitespace-nowrap">
       {/* Left side: Logo, Name, Active App, Menu items */}
       <div className="flex items-center gap-4">
-        {/* Apple Logo with menu dropdown */}
-        <div className="relative">
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="flex items-center gap-1.5 px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15 focus:outline-none"
-            aria-label="System Menu"
-          >
-            <FaApple className="w-4 h-4" />
-            <span className="font-bold">
-              Bhoomi Gupta
-            </span>
-          </button>
-
-          {isMenuOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setIsMenuOpen(false)}
-              />
-              <div className="absolute top-7 left-0 w-60 p-1.5 mac-glass rounded-xl shadow-xl z-50 animate-in fade-in zoom-in-95 duration-100 text-slate-800 dark:text-slate-200">
-                <button
-                  onClick={() => {
-                    onOpenApp('about');
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
-                >
-                  <span>About This Portfolio</span>
-                  <span className="text-[12px] opacity-50">⌘I</span>
-                </button>
-                <button
-                  onClick={() => {
-                    onOpenApp('resume');
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
-                >
-                  <span>View Resume</span>
-                  <span className="text-[12px] opacity-50">⌘R</span>
-                </button>
-                <button
-                  onClick={() => {
-                    onQuickView();
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
-                >
-                  <span>Quick View</span>
-                </button>
-                <button
-                  onClick={() => {
-                    onSearch();
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
-                >
-                  <span>Search</span>
-                  <span className="text-[12px] opacity-50">{searchShortcut}</span>
-                </button>
-                <div className="my-1 mx-2.5 border-t border-slate-200/60 dark:border-slate-700/50" />
-                <button
-                  onClick={() => {
-                    onToggleTheme();
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
-                >
-                  <span>Toggle {isDark ? "Light" : "Dark"} Mode</span>
-                  <span className="text-[12px] opacity-50">⌘T</span>
-                </button>
-                <div className="my-1 mx-2.5 border-t border-slate-200/60 dark:border-slate-700/50" />
-                <button
-                  disabled={openCount === 0}
-                  onClick={() => {
-                    onCloseAll();
-                    setIsMenuOpen(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white text-[13px] disabled:opacity-40 disabled:pointer-events-none"
-                >
-                  Close All Windows
-                </button>
-                <button
-                  onClick={() => {
-                    window.location.reload();
-                  }}
-                  className="w-full text-left px-2.5 py-1 rounded-md hover:bg-[#0A6CFF] hover:text-white flex items-center justify-between text-[13px]"
-                >
-                  <span>Restart Desktop</span>
-                  <span className="text-[12px] opacity-50">⌘⇧R</span>
-                </button>
-              </div>
-            </>
-          )}
+        <div className="flex items-center gap-1.5">
+          <Menu
+            label="Apple menu"
+            title={
+              <>
+                <FaApple className="w-4 h-4" />
+                <span className="font-bold">Bhoomi Gupta</span>
+              </>
+            }
+            entries={appleMenu}
+            {...menuProps('apple')}
+          />
+          <Menu
+            label={`${activeAppName} menu`}
+            title={<span className="font-semibold">{activeAppName}</span>}
+            entries={appMenu}
+            {...menuProps('app')}
+          />
         </div>
-
-        {/* Active Application / Window Indicator */}
-        <span className="font-semibold hidden sm:inline-block">
-          {activeAppName}
-        </span>
 
         {/* Standard macOS Menu Items */}
         <nav className="hidden lg:flex items-center gap-4">
