@@ -112,51 +112,34 @@ const StartPage: React.FC<{
     );
   }
 
-  // Lead with the first project; while searching, show plain results instead
-  const lead = query.trim() ? null : projects[0];
-  const rest = lead ? projects.slice(1) : projects;
-
+  // Zigzag: preview on the left, then on the right, and so on (stacked on phones)
   return (
-    <div className="p-5 sm:p-7">
-      {lead && (
-        <button
-          onClick={() => onOpen(lead.id)}
-          className="group w-full mb-8 grid md:grid-cols-[1.65fr_1fr] gap-4 md:gap-7 items-center text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF] focus-visible:ring-offset-4 dark:focus-visible:ring-offset-[#1E1E20]"
-        >
-          <div className={previewFrame}>
-            <Preview
-              project={lead}
-              sizes="(min-width: 768px) 560px, 92vw"
-              className="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-            />
-          </div>
-          <div>
-            <h3 className="text-[26px] leading-tight font-bold tracking-tight">{lead.name}</h3>
-            <p className="mt-1.5 text-[15px] leading-snug text-black/70 dark:text-white/70">{lead.tagline}</p>
-            {lead.badge && <p className="mt-3 text-[13px] font-semibold">{lead.badge}</p>}
-          </div>
-        </button>
-      )}
-
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-5 gap-y-7">
-        {rest.map((p) => (
+    <div className="p-5 sm:p-7 space-y-10 md:space-y-12">
+      {projects.map((p, index) => {
+        const flipped = index % 2 === 1;
+        return (
           <button
             key={p.id}
             onClick={() => onOpen(p.id)}
-            className="group text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF] focus-visible:ring-offset-4 dark:focus-visible:ring-offset-[#1E1E20]"
+            className={`group w-full grid gap-4 md:gap-7 items-center text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF] focus-visible:ring-offset-4 dark:focus-visible:ring-offset-[#1E1E20] ${
+              flipped ? 'md:grid-cols-[1fr_1.65fr]' : 'md:grid-cols-[1.65fr_1fr]'
+            }`}
           >
-            <div className={previewFrame}>
+            <div className={`${previewFrame} ${flipped ? 'md:order-last' : ''}`}>
               <Preview
                 project={p}
-                sizes="(min-width: 768px) 300px, (min-width: 640px) 45vw, 92vw"
-                className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                sizes="(min-width: 768px) 560px, 92vw"
+                className="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
               />
             </div>
-            <h3 className="mt-2.5 text-[15px] font-semibold">{p.name}</h3>
-            <p className="mt-0.5 text-[13px] leading-snug text-black/65 dark:text-white/65">{p.tagline}</p>
+            <div>
+              <h3 className="text-[26px] leading-tight font-bold tracking-tight">{p.name}</h3>
+              <p className="mt-1.5 text-[15px] leading-snug text-black/70 dark:text-white/70">{p.tagline}</p>
+              {p.badge && <p className="mt-3 text-[13px] font-semibold">{p.badge}</p>}
+            </div>
           </button>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 };
@@ -222,12 +205,11 @@ const ProjectPage: React.FC<{
           {project.description}
         </p>
         <dl className="text-[13px] leading-relaxed space-y-4">
-          {project.badge && (
-            <div>
-              <dt className="text-black/60 dark:text-white/60">Highlight</dt>
-              <dd className="font-medium">{project.badge}</dd>
-            </div>
-          )}
+          <div>
+            <dt className="text-black/60 dark:text-white/60">Highlights</dt>
+            {project.badge && <dd className="font-semibold">{project.badge}</dd>}
+            <dd className={`font-medium ${project.badge ? 'mt-1.5' : ''}`}>{project.feature}</dd>
+          </div>
           <div>
             <dt className="text-black/60 dark:text-white/60">Built with</dt>
             <dd className="font-medium">{project.techStack.join(', ')}</dd>
