@@ -40,7 +40,7 @@ export const AboutWindow: React.FC<AboutWindowProps> = ({ onOpenApp }) => (
     <p className={`mt-4 pt-4 border-t max-w-[410px] text-[14px] leading-relaxed ${mac.hairline}`}>{profileData.bio}</p>
 
     <div className="mt-5 flex flex-wrap justify-center gap-2">
-      <button onClick={() => onOpenApp('resume')} className={mac.primary}>View résumé</button>
+      <button onClick={() => onOpenApp('resume')} className={mac.primary}>View resume</button>
       <button onClick={() => onOpenApp('mail')} className={mac.button}>Send email</button>
       <a href={profileData.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" className={mac.button}>
         <GithubIcon className="w-4 h-4" />

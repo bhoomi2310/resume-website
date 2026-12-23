@@ -40,7 +40,7 @@ export const ResumeWindow: React.FC = () => (
           data={`${profileData.resumePdfUrl}#toolbar=0&navpanes=0&view=FitH`}
           type="application/pdf"
           className="w-full h-full"
-          aria-label="Bhoomi Gupta résumé"
+          aria-label="Bhoomi Gupta resume"
         >
           {/* Shown where the browser can't display PDFs inline, such as most phones */}
           <div className="h-full p-8 flex flex-col items-center justify-center gap-5 text-center">

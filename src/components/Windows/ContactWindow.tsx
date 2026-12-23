@@ -46,7 +46,7 @@ export const ContactWindow: React.FC<ContactWindowProps> = ({ onOpenApp }) => {
   const actions = [
     { label: 'mail', icon: Mail, onClick: () => onOpenApp('mail') },
     { label: 'ask AI', icon: MessageCircle, onClick: () => onOpenApp('chat') },
-    { label: 'résumé', icon: FileText, onClick: () => onOpenApp('resume') },
+    { label: 'resume', icon: FileText, onClick: () => onOpenApp('resume') },
     { label: 'GitHub', icon: GithubIcon, href: profileData.github },
     { label: 'LinkedIn', icon: LinkedinIcon, href: profileData.linkedin },
   ];
