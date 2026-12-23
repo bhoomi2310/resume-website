@@ -72,6 +72,8 @@ module.exports = {
     // wsm: and wmd: follow the width of the app window (or phone sheet), not the browser
     ({ addVariant }) => {
       addVariant('wsm', '@container app-window (min-width: 440px)');
+      // Phones whose browser bars leave little height
+      addVariant('short', '@media (max-height: 700px) and (orientation: portrait)');
       addVariant('wmd', '@container app-window (min-width: 620px)');
     },
   ],

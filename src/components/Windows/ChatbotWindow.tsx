@@ -1,5 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowUp, SquarePen } from 'lucide-react';
+import { achievementsData } from '../../data/achievements';
+import { profileData } from '../../data/profile';
+import { projectsData } from '../../data/projects';
+import { skillGroupsData } from '../../data/skills';
+import { actionsFor, ChatAction, wantsToOpen } from '../../lib/chatActions';
+import { WindowId } from '../../types';
+import { ChatText } from '../UI/ChatText';
 import { mac } from '../UI/mac';
 
 interface Message {
@@ -7,9 +14,14 @@ interface Message {
   sender: 'user' | 'assistant';
   text: string;
   timestamp: string;
+  actions?: ChatAction[];
 }
 
-export const ChatbotWindow: React.FC = () => {
+interface ChatbotWindowProps {
+  onOpenApp: (id: WindowId, projectId?: string | null) => void;
+}
+
+export const ChatbotWindow: React.FC<ChatbotWindowProps> = ({ onOpenApp }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 'msg-welcome',
@@ -20,37 +32,43 @@ export const ChatbotWindow: React.FC = () => {
   ]);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const suggestedQuestions = [
     "What projects has Bhoomi built?",
     "Tell me about her Genpact internship",
+    "Show me the resume",
     "What are her skills?",
     "Where does she study?",
     "How can I contact her?",
   ];
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
-
+  // Follow the conversation, but start a long reply at its first line
   useEffect(() => {
-    scrollToBottom();
+    const list = listRef.current;
+    if (!list) return;
+    const newest = list.querySelector<HTMLElement>('[data-newest]');
+    const startsAt = newest ? newest.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 12 : 0;
+    const bottom = list.scrollHeight - list.clientHeight;
+    list.scrollTo({ top: isTyping ? bottom : Math.min(startsAt, bottom), behavior: 'smooth' });
   }, [messages, isTyping]);
 
   // Intelligent local keyword fallback matching verified resume facts
   const getLocalAnswer = (query: string): string => {
     const q = query.toLowerCase().trim();
 
+    // Resume
+    if (/\b(resume|résumé|cv)\b/.test(q)) {
+      return "Here is Bhoomi's resume. You can open it right here or download the PDF.";
+    }
+
     // 1. Who is Bhoomi / About / Bio / Summary / Introduce
     if (
       q.includes('who is') ||
       q.includes('who are you') ||
-      q.includes('about bhoomi') ||
       q.includes('about yourself') ||
       q.includes('introduce') ||
-      q.includes('tell me about bhoomi') ||
-      q.includes('tell me about her') ||
+      /about (bhoomi|her)\W*$/.test(q) ||
       q.includes('bio') ||
       q.includes('summary') ||
       q.includes('overview') ||
@@ -81,17 +99,21 @@ export const ChatbotWindow: React.FC = () => {
       if (q.includes('rites')) {
         return "At RITES Ltd. (May 2026 to Jul 2026), Bhoomi built a full-stack Executive Health Checkup system using React.js, Node.js, and SQL Server with SAP integration and production-grade REST APIs.";
       }
-      return "Bhoomi interned at Genpact as an Agentic AI Intern (Jun 2026 to Aug 2026) in Gurugram, building multi-agent systems with Azure OpenAI, ArcadeDB, and Python. She also interned at RITES Ltd. (May to Jul 2026) building full-stack enterprise health checkup software.";
+      return [
+        'Bhoomi has done two internships, both in Gurugram:',
+        '- **Genpact, Agentic AI Intern** (Jun 2026 to Aug 2026): built multi-agent systems with Azure OpenAI, ArcadeDB and Python.',
+        '- **RITES Ltd., IT Intern** (May 2026 to Jul 2026): built a full-stack health checkup system with React.js, Node.js and SQL Server.',
+      ].join('\n');
     }
 
     // 6. Projects
     if (q.includes('project') || q.includes('built') || q.includes('apps') || q.includes('dsabuddy') || q.includes('wajah') || q.includes('workmark') || q.includes('epsilon') || q.includes('gupshup') || q.includes('naksha')) {
-      return "Bhoomi has built several notable platforms: DSABuddy (PERN placement prep platform serving 1,000+ active users at dsabuddy.com), WorkMark (MERN micro-internship platform with Azure OpenAI verification), Naksha (navigation for Indian roads), Wajah (serverless AWS SAM pollution control room with Strands AI assistant), Gupshup (a private year in review for WhatsApp and Instagram chats), Epsilon (Adobe Express AI compliance tool, Grand Finalist), and Finance Tracker (budgeting and expense analytics).";
+      return ['Here is what Bhoomi has built:', ...projectsData.map((p) => `- **${p.name}**: ${p.tagline}${p.badge ? ` (${p.badge})` : ''}`)].join('\n');
     }
 
     // 7. Technical Skills & Stack
     if (q.includes('skill') || q.includes('stack') || q.includes('language') || q.includes('tech') || q.includes('react') || q.includes('python') || q.includes('coding')) {
-      return "Her core technical skills include Languages (C, C++, JavaScript, TypeScript, Python), Frontend (React.js, Tailwind CSS, shadcn/ui), Backend (Node.js, Express.js, REST APIs, JWT), Databases (MongoDB, PostgreSQL, MySQL, SQL Server, ArcadeDB), and Tools/Cloud/AI (AWS, Azure OpenAI, Git, Linux, Postman).";
+      return ['Bhoomi works with:', ...skillGroupsData.map((g) => `- **${g.category}**: ${g.skills.join(', ')}`)].join('\n');
     }
 
     // 8. Education & College
@@ -101,7 +123,7 @@ export const ChatbotWindow: React.FC = () => {
 
     // 9. Achievements & Hackathons
     if (q.includes('achievement') || q.includes('award') || q.includes('hackathon') || q.includes('rank') || q.includes('win') || q.includes('contest')) {
-      return "Her key achievements include Grand Finalist in Adobe Express Add-ons Hackathon (Epsilon), Semi-Finalist in DTU brAInwave'24, Top 75 Coders in Amazon Hack On 2026, and National Semi-Finalist in Flipkart GRID 8.0.";
+      return ['Bhoomi has these results so far:', ...achievementsData.map((a) => `- **${a.title}**, ${a.organization}`)].join('\n');
     }
 
     // 10. Target Roles & Hiring
@@ -111,12 +133,22 @@ export const ChatbotWindow: React.FC = () => {
 
     // 11. Contact & Socials
     if (q.includes('contact') || q.includes('email') || q.includes('reach') || q.includes('linkedin') || q.includes('github') || q.includes('message')) {
-      return "You can reach Bhoomi directly via email at imbhoomigupta@gmail.com, or connect on LinkedIn (linkedin.com/in/bhoomi23) and GitHub (github.com/bhoomi2310). You can also send a message via the Mail app right on this desktop!";
+      return [
+        'You can reach Bhoomi here:',
+        `- **Email**: ${profileData.email}`,
+        `- **LinkedIn**: ${profileData.linkedin}`,
+        `- **GitHub**: ${profileData.github}`,
+      ].join('\n');
     }
 
     // 12. Leadership & Extracurriculars
     if (q.includes('leadership') || q.includes('debugging') || q.includes('ieee') || q.includes('tedx') || q.includes('society') || q.includes('club')) {
-      return "Bhoomi serves as Joint General Secretary at The Debugging Society NSUT, Joint Secretary at IEEE NSUT, and Core Member at TEDxNSUT, leading tech teams, mentoring junior coders, and organizing flagship hackathons.";
+      return [
+        'Bhoomi helps lead three groups at NSUT:',
+        '- **The Debugging Society**: Joint General Secretary',
+        '- **IEEE NSUT**: Joint Secretary',
+        '- **TEDxNSUT**: Core Member',
+      ].join('\n');
     }
 
     // 13. Music & Fun
@@ -140,6 +172,18 @@ export const ChatbotWindow: React.FC = () => {
 
     setMessages((prev) => [...prev, userMessage]);
     setInputText('');
+
+    const actions = actionsFor(text);
+    const first = actions[0];
+    if (first && 'window' in first && wantsToOpen(text)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `msg-${Date.now()}-open`, sender: 'assistant', text: 'Opening it now.', timestamp: userMessage.timestamp, actions },
+      ]);
+      onOpenApp(first.window, first.projectId);
+      return;
+    }
+
     setIsTyping(true);
 
     try {
@@ -168,6 +212,7 @@ export const ChatbotWindow: React.FC = () => {
             id: `msg-${Date.now()}-reply`,
             sender: 'assistant',
             text: replyText,
+            actions,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
@@ -183,6 +228,7 @@ export const ChatbotWindow: React.FC = () => {
             id: `msg-${Date.now()}-fallback`,
             sender: 'assistant',
             text: getLocalAnswer(text),
+            actions,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
@@ -217,21 +263,44 @@ export const ChatbotWindow: React.FC = () => {
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-4" aria-live="polite">
         <p className={`mb-3 text-center text-[11px] font-medium ${mac.secondary}`}>Today {messages[0]?.timestamp}</p>
         {messages.map((msg, index) => {
           const isUser = msg.sender === 'user';
           const lastOfGroup = messages[index + 1]?.sender !== msg.sender;
           return (
-            <div key={msg.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'} ${lastOfGroup ? 'mb-3' : 'mb-0.5'}`}>
-              <p
+            <div
+              key={msg.id}
+              data-newest={index === messages.length - 1 ? '' : undefined}
+              className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} ${lastOfGroup ? 'mb-3' : 'mb-0.5'}`}
+            >
+              <div
                 title={msg.timestamp}
-                className={`max-w-[78%] px-3.5 py-2 rounded-[18px] text-[14px] leading-snug select-text whitespace-pre-wrap break-words ${
-                  isUser ? 'bg-[#0A6CFF] text-white' : 'bg-[#E9E9EB] dark:bg-[#3A3A3C]'
+                className={`px-3.5 py-2 rounded-[18px] text-[14px] leading-snug select-text break-words ${
+                  isUser ? 'max-w-[78%] whitespace-pre-wrap bg-[#0A6CFF] text-white' : 'max-w-[88%] bg-[#E9E9EB] dark:bg-[#3A3A3C]'
                 } ${lastOfGroup ? (isUser ? 'rounded-br-[5px]' : 'rounded-bl-[5px]') : ''}`}
               >
-                {msg.text}
-              </p>
+                {isUser ? msg.text : <ChatText text={msg.text} />}
+              </div>
+              {msg.actions && msg.actions.length > 0 && (
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {msg.actions.map((action, i) =>
+                    'window' in action ? (
+                      <button
+                        key={action.label}
+                        onClick={() => onOpenApp(action.window, action.projectId)}
+                        className={i === 0 ? mac.primary : mac.button}
+                      >
+                        {action.label}
+                      </button>
+                    ) : (
+                      <a key={action.label} href={action.download} download="Bhoomi_Gupta_Resume.pdf" className={mac.button}>
+                        {action.label}
+                      </a>
+                    )
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
@@ -242,7 +311,6 @@ export const ChatbotWindow: React.FC = () => {
             ))}
           </div>
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       <div className="flex-shrink-0 px-4 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar">

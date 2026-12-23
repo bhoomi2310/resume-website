@@ -445,7 +445,7 @@ export default function App() {
       case 'mail':
         return <MailWindow />;
       case 'chat':
-        return <ChatbotWindow />;
+        return <ChatbotWindow onOpenApp={openApp} />;
       case 'music':
         return <MusicBoxWindow />;
       case 'photo':

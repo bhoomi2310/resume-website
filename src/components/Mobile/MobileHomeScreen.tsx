@@ -1,44 +1,119 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Sun,
-  Moon,
-  Wifi,
-  Battery, Search } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Moon, Search, Sun } from 'lucide-react';
+import genpactLogo from '../../assets/genpact.webp';
+import { experiencesData } from '../../data/experience';
 import { profileData } from '../../data/profile';
+import { projectsData } from '../../data/projects';
 import { WindowId } from '../../types';
 import {
-  MacFinderIcon,
-  MacSafariIcon,
-  MacBriefcaseIcon,
-  MacTerminalIcon,
-  MacBooksIcon,
   MacAppStoreIcon,
-  MacMusicIcon,
-  MacMessagesIcon,
-  MacMailIcon,
-  MacPreviewIcon,
+  MacBooksIcon,
   MacContactsIcon,
-  MacPhotosIcon,
+  MacFinderIcon,
   MacGithubIcon,
   MacLinkedinIcon,
+  MacMailIcon,
+  MacMessagesIcon,
+  MacMusicIcon,
+  MacPreviewIcon,
+  MacSafariIcon,
+  MacTerminalIcon,
 } from '../Desktop/MacIcons';
 
 interface MobileHomeScreenProps {
-  onOpenApp: (id: WindowId) => void;
+  onOpenApp: (id: WindowId, projectId?: string | null) => void;
   isDark: boolean;
   onToggleTheme: () => void;
   onQuickView: () => void;
   onSearch: () => void;
 }
 
-interface AppIconConfig {
-  id: WindowId | 'github' | 'linkedin';
+interface App {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
-  isExternal?: boolean;
-  externalUrl?: string;
-  badge?: string;
+  window?: WindowId;
+  url?: string;
 }
+
+const gridApps: App[] = [
+  { label: 'About Me', icon: MacFinderIcon, window: 'about' },
+  { label: 'Skills', icon: MacTerminalIcon, window: 'skills' },
+  { label: 'Education', icon: MacBooksIcon, window: 'education' },
+  { label: 'Achievements', icon: MacAppStoreIcon, window: 'certifications' },
+  { label: 'Contact', icon: MacContactsIcon, window: 'contact' },
+  { label: 'Music Box', icon: MacMusicIcon, window: 'music' },
+  { label: 'GitHub', icon: MacGithubIcon, url: profileData.github },
+  { label: 'LinkedIn', icon: MacLinkedinIcon, url: profileData.linkedin },
+];
+
+const dockApps: App[] = [
+  { label: 'Projects', icon: MacSafariIcon, window: 'projects' },
+  { label: 'Resume', icon: MacPreviewIcon, window: 'resume' },
+  { label: 'Ask AI', icon: MacMessagesIcon, window: 'chat' },
+  { label: 'Mail', icon: MacMailIcon, window: 'mail' },
+];
+
+const genpact = experiencesData.find((e) => e.id === 'genpact')!;
+
+const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-white';
+const press = 'active:scale-[0.96] transition-transform duration-150';
+const label = 'text-[12px] max-[350px]:text-[10px] leading-tight font-medium text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]';
+const surface = 'bg-white dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-[#F5F5F7] shadow-[0_8px_24px_rgba(0,0,0,0.2)]';
+const glass = 'bg-white/70 dark:bg-black/30 backdrop-blur-xl text-black/75 dark:text-white';
+const widgetHeight = 'h-[clamp(132px,19dvh,168px)] short:h-[112px] landscape:h-[116px]';
+
+const AppButton: React.FC<{ app: App; onOpenApp: MobileHomeScreenProps['onOpenApp']; className?: string }> = ({
+  app,
+  onOpenApp,
+  className = 'flex',
+}) => (
+  <button
+    onClick={() => (app.window ? onOpenApp(app.window) : window.open(app.url, '_blank', 'noopener,noreferrer'))}
+    className={`${className} flex-col items-center gap-0.5 rounded-xl ${press} ${focusRing}`}
+  >
+    <app.icon className="w-[68px] h-[68px] short:w-[60px] short:h-[60px] landscape:w-14 landscape:h-14" />
+    <span className={`whitespace-nowrap ${label}`}>{app.label}</span>
+  </button>
+);
+
+// Flips through the projects; tapping opens the one on screen
+const ProjectsWidget: React.FC<{ onOpenApp: MobileHomeScreenProps['onOpenApp'] }> = ({ onOpenApp }) => {
+  const [index, setIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const project = projectsData[index];
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % projectsData.length), 4500);
+    return () => clearInterval(timer);
+  }, [reduceMotion]);
+
+  return (
+    <button
+      onClick={() => onOpenApp('projects', project.id)}
+      aria-label={`Project: ${project.name}`}
+      className={`block relative w-full overflow-hidden rounded-[24px] text-left ${widgetHeight} ${surface} ${press} ${focusRing}`}
+    >
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={project.id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5 }}
+          className={`absolute inset-0 flex flex-col ${surface}`}
+        >
+          <img src={project.image.small} alt="" draggable={false} className="flex-1 min-h-0 w-full object-cover object-top" />
+          <span className="px-3.5 pt-2 pb-2.5">
+            <span className="block text-[15px] leading-tight font-bold truncate">{project.name}</span>
+            <span className="block mt-0.5 text-[12px] leading-tight text-black/60 dark:text-white/65 truncate">{project.badge ?? project.tagline}</span>
+          </span>
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+};
 
 export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
   onOpenApp,
@@ -46,240 +121,77 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({
   onToggleTheme,
   onQuickView,
   onSearch,
-}) => {
-  const [timeStr, setTimeStr] = useState('');
-
-  useEffect(() => {
-    const updateTime = () => {
-      setTimeStr(
-        new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })
-      );
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const apps: AppIconConfig[] = [
-    {
-      id: 'about',
-      label: 'About Me',
-      icon: MacFinderIcon,
-    },
-    {
-      id: 'projects',
-      label: 'Projects',
-      icon: MacSafariIcon,
-      badge: '7',
-    },
-    {
-      id: 'experience',
-      label: 'Experience',
-      icon: MacBriefcaseIcon,
-    },
-    {
-      id: 'skills',
-      label: 'Skills',
-      icon: MacTerminalIcon,
-    },
-    {
-      id: 'education',
-      label: 'Education',
-      icon: MacBooksIcon,
-    },
-    {
-      id: 'certifications',
-      label: 'Achievements',
-      icon: MacAppStoreIcon,
-    },
-    {
-      id: 'chat',
-      label: 'Ask AI',
-      icon: MacMessagesIcon,
-      badge: 'AI',
-    },
-    {
-      id: 'music',
-      label: 'Music Box',
-      icon: MacMusicIcon,
-    },
-    {
-      id: 'mail',
-      label: 'Mail',
-      icon: MacMailIcon,
-    },
-    {
-      id: 'resume',
-      label: 'Resume',
-      icon: MacPreviewIcon,
-      badge: 'PDF',
-    },
-    {
-      id: 'contact',
-      label: 'Contact',
-      icon: MacContactsIcon,
-    },
-    {
-      id: 'photo',
-      label: 'My Picture',
-      icon: MacPhotosIcon,
-    },
-    {
-      id: 'github',
-      label: 'GitHub',
-      icon: MacGithubIcon,
-      isExternal: true,
-      externalUrl: 'https://github.com/bhoomi2310',
-    },
-    {
-      id: 'linkedin',
-      label: 'LinkedIn',
-      icon: MacLinkedinIcon,
-      isExternal: true,
-      externalUrl: 'https://www.linkedin.com/in/bhoomi23/',
-    },
-  ];
-
-  const handleAppClick = (app: AppIconConfig) => {
-    if (app.isExternal && app.externalUrl) {
-      window.open(app.externalUrl, '_blank', 'noopener,noreferrer');
-    } else {
-      onOpenApp(app.id as WindowId);
-    }
-  };
-
-  return (
-    <div className="w-full h-full min-h-[100dvh] flex flex-col justify-start px-3 pt-1 pb-24 sm:pb-32 overflow-y-auto overscroll-contain select-none">
-      {/* Top Mobile Status Bar */}
-      <div className="flex items-center justify-between text-xs font-semibold px-2 py-1 text-slate-800 dark:text-slate-100 select-none flex-shrink-0">
-        <span>{timeStr || '9:41 AM'}</span>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onSearch}
-            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10"
-            aria-label="Search"
-          >
-            <Search className="w-4 h-4" strokeWidth={2.4} />
-          </button>
-          <Wifi className="w-4 h-4" />
-          <button
-            onClick={onToggleTheme}
-            className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors focus:outline-none"
-            aria-label="Toggle dark mode"
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
-          </button>
-          <div className="flex items-center gap-1">
-            <span className="text-[10px]">100%</span>
-            <Battery className="w-5 h-5 text-emerald-500 fill-emerald-500" />
-          </div>
-        </div>
+}) => (
+  <div className="h-full overflow-y-auto overscroll-contain no-scrollbar select-none">
+    <div className="min-h-full mx-auto max-w-[430px] landscape:max-w-[860px] px-5 pt-[max(12px,env(safe-area-inset-top))] pb-[calc(132px+env(safe-area-inset-bottom))] short:pb-[calc(112px+env(safe-area-inset-bottom))] landscape:pb-4 flex flex-col gap-[clamp(12px,2.2dvh,22px)] short:gap-2.5 landscape:grid landscape:grid-cols-2 landscape:gap-x-8 landscape:gap-y-3 landscape:content-center">
+      {/* Search and appearance */}
+      <div className="flex gap-2.5 landscape:col-span-2">
+        <button onClick={onSearch} className={`flex-1 h-11 px-4 rounded-full flex items-center gap-2.5 text-[15px] ${glass} ${focusRing}`}>
+          <Search className="w-[18px] h-[18px]" strokeWidth={2.3} />
+          Search
+        </button>
+        <button
+          onClick={onToggleTheme}
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          className={`w-11 h-11 rounded-full grid place-items-center ${glass} ${focusRing}`}
+        >
+          {isDark ? <Sun className="w-[19px] h-[19px]" strokeWidth={2.2} /> : <Moon className="w-[19px] h-[19px]" strokeWidth={2.2} />}
+        </button>
       </div>
 
-      {/* Main Responsive Layout Wrapper (Stack on portrait, side-by-side on landscape) */}
-      <div className="flex-1 flex flex-col landscape:flex-row landscape:items-center landscape:justify-center landscape:gap-6 landscape:py-2">
-        {/* Hero Info Card */}
-        <div className="mt-1 mb-2 sm:mb-3.5 landscape:my-0 text-center landscape:text-left space-y-1 sm:space-y-1.5 flex-shrink-0 landscape:max-w-[210px]">
-          <div className="relative inline-block">
-            <img
-              src="/profile.jpg"
-              alt={profileData.name}
-              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full mx-auto object-cover border-2 border-white/80 dark:border-slate-800 shadow-md"
-            />
-            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
-          </div>
-
-          <div>
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-              {profileData.name}
-            </h1>
-          </div>
-
-          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400 max-w-[280px] mx-auto landscape:mx-0 leading-tight line-clamp-1 sm:line-clamp-none">
-            {profileData.subtitle}
-          </p>
-
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/70 dark:bg-slate-800/80 backdrop-blur-md text-slate-700 dark:text-slate-300 text-[10px] sm:text-[11px] font-medium border border-slate-200/50 dark:border-slate-700/50 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
-            <span>Tap any app to explore my info</span>
+      <div className="flex flex-col gap-[clamp(12px,2.2dvh,22px)] short:gap-2.5 landscape:gap-3">
+        {/* Profile widget */}
+        <section className={`p-4 short:p-3 rounded-[24px] ${surface}`}>
+          <div className="flex items-center gap-3.5">
+            <button onClick={() => onOpenApp('photo')} aria-label="View my picture" className={`flex-shrink-0 rounded-full ${press} ${focusRing}`}>
+              <img src={profileData.photoUrl} alt="" draggable={false} className="w-[68px] h-[68px] short:w-[60px] short:h-[60px] rounded-full object-cover" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-[22px] leading-tight font-bold tracking-tight">{profileData.name}</h1>
+              {profileData.subtitle.split(' | ').reverse().map((line) => (
+                <p key={line} className="text-[13px] leading-snug text-black/60 dark:text-white/65">{line}</p>
+              ))}
+            </div>
           </div>
           <button
             onClick={onQuickView}
-            className="ml-1.5 landscape:ml-0 px-3 py-1 rounded-full bg-[#0A6CFF] text-white text-[11px] font-semibold active:scale-95 transition-transform"
+            className={`mt-3.5 w-full h-11 short:mt-2.5 short:h-10 landscape:h-9 landscape:mt-3 rounded-[14px] bg-[#0A6CFF] text-white text-[15px] font-semibold ${press} focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A6CFF] focus-visible:ring-offset-2`}
           >
-            Quick view
+            See everything on one page
           </button>
-        </div>
+        </section>
 
-        {/* App Grid (4 cols in portrait, 7 cols in landscape) */}
-        <div className="grid grid-cols-4 landscape:grid-cols-7 gap-y-3 sm:gap-y-4 gap-x-1.5 sm:gap-x-3 max-w-[324px] sm:max-w-md landscape:max-w-xl mx-auto w-full pt-1">
-          {apps.map((app) => {
-            const Icon = app.icon;
-            return (
-              <button
-                key={app.id}
-                onClick={() => handleAppClick(app)}
-                className="flex flex-col items-center group focus:outline-none"
-              >
-                <div className="w-14 h-14 sm:w-16 sm:h-16 relative active:scale-90 transition-transform flex-shrink-0">
-                  {app.badge && (
-                    <span className="absolute top-0 right-0 px-1.5 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
-                      {app.badge}
-                    </span>
-                  )}
-                  <div className="w-full h-full">
-                    <Icon className="w-full h-full" />
-                  </div>
-                </div>
-
-                <span className="text-[10px] sm:text-[11px] font-medium text-slate-900 dark:text-slate-100 text-center leading-tight max-w-[68px] sm:max-w-[76px] px-0.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]">
-                  {app.label}
-                </span>
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="min-w-0 text-center">
+            <ProjectsWidget onOpenApp={onOpenApp} />
+            <span className={`mt-1.5 short:mt-1 block ${label}`}>Projects</span>
+          </div>
+          <div className="min-w-0 text-center">
+            <button
+              onClick={() => onOpenApp('experience')}
+              className={`w-full p-3.5 rounded-[24px] flex flex-col text-left ${widgetHeight} ${surface} ${press} ${focusRing}`}
+            >
+              <img src={genpactLogo} alt="" draggable={false} className="w-11 h-11 short:w-9 short:h-9 landscape:w-9 landscape:h-9 rounded-[11px] ring-1 ring-black/10" />
+              <span className="mt-auto text-[15px] leading-tight font-bold">{genpact.role}</span>
+              <span className="mt-0.5 text-[12px] leading-tight text-black/60 dark:text-white/65">{genpact.company}, 2026</span>
+            </button>
+            <span className={`mt-1.5 short:mt-1 block ${label}`}>Experience</span>
+          </div>
         </div>
       </div>
 
-      {/* Bottom Sticky Quick Dock (hidden in landscape to maximize vertical view) */}
-      <div className="fixed bottom-3 left-4 right-4 z-40 max-w-xs sm:max-w-sm mx-auto landscape:hidden pb-[env(safe-area-inset-bottom,0px)]">
-        <div className="mac-dock-glass p-2 rounded-[26px] flex items-center justify-around">
-          <button
-            onClick={() => onOpenApp('about')}
-            className="w-[52px] h-[52px] active:scale-90 transition-transform"
-            aria-label="About Me"
-          >
-            <MacFinderIcon className="w-full h-full" />
-          </button>
-          <button
-            onClick={() => onOpenApp('projects')}
-            className="w-[52px] h-[52px] active:scale-90 transition-transform relative"
-            aria-label="Projects"
-          >
-            <MacSafariIcon className="w-full h-full" />
-            <span className="absolute top-0 right-0 px-1.5 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
-              7
-            </span>
-          </button>
-          <button
-            onClick={() => onOpenApp('chat')}
-            className="w-[52px] h-[52px] active:scale-90 transition-transform relative"
-            aria-label="Ask AI"
-          >
-            <MacMessagesIcon className="w-full h-full" />
-            <span className="absolute top-0 right-0 px-1 py-0.2 bg-red-500 text-white text-[8px] font-bold rounded-full border border-white z-10 shadow-xs">
-              AI
-            </span>
-          </button>
-          <button
-            onClick={() => onOpenApp('mail')}
-            className="w-[52px] h-[52px] active:scale-90 transition-transform"
-            aria-label="Mail"
-          >
-            <MacMailIcon className="w-full h-full" />
-          </button>
-        </div>
+      {/* Apps. On its side, the phone has no room for a dock, so its apps join the grid. */}
+      <div className="grid grid-cols-4 gap-y-[clamp(10px,1.8dvh,20px)] short:gap-y-1.5 landscape:gap-y-2 landscape:content-center">
+        {dockApps.map((app) => <AppButton key={app.label} app={app} onOpenApp={onOpenApp} className="hidden landscape:flex" />)}
+        {gridApps.map((app) => <AppButton key={app.label} app={app} onOpenApp={onOpenApp} />)}
       </div>
     </div>
-  );
-};
+
+    <nav
+      aria-label="Dock"
+      className="landscape:hidden fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 max-w-[406px] mx-auto mac-dock-glass rounded-[32px] px-2 pt-2 pb-2.5 short:pt-1 short:pb-2 grid grid-cols-4"
+    >
+      {dockApps.map((app) => <AppButton key={app.label} app={app} onOpenApp={onOpenApp} />)}
+    </nav>
+  </div>
+);
