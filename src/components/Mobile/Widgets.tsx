@@ -14,7 +14,10 @@ export const label =
   'text-[12px] max-[350px]:text-[10px] leading-tight font-medium text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]';
 export const surface = 'bg-white dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-[#F5F5F7]';
 const muted = 'text-black/60 dark:text-white/65';
-const frame = `relative block w-full overflow-hidden rounded-[24px] text-left shadow-[0_8px_24px_rgba(0,0,0,0.2)] h-[clamp(132px,19dvh,168px)] short:h-[112px] landscape:h-[112px] ${surface}`;
+const frame = `relative block w-full overflow-hidden rounded-[24px] text-left shadow-[0_8px_24px_rgba(0,0,0,0.2)] ${surface}`;
+const regular = 'h-[clamp(132px,19dvh,168px)] short:h-[112px] landscape:h-[112px]';
+// Takes whatever height the page has left; on its side it is a regular widget
+const fill = 'portrait:flex-1 portrait:min-h-[120px] landscape:h-[112px]';
 
 const Widget: React.FC<{ name: string; className?: string; children: React.ReactNode }> = ({ name, className = '', children }) => (
   <div className={`min-w-0 text-center ${className}`}>
@@ -29,11 +32,12 @@ interface SlideshowProps<T extends { id: string }> {
   delay: number;
   describe: (item: T) => string;
   onOpen: (item: T) => void;
+  height?: string;
   children: (item: T) => React.ReactNode;
 }
 
 // Fades through its items; tapping opens the one on screen
-function Slideshow<T extends { id: string }>({ items, delay, describe, onOpen, children }: SlideshowProps<T>) {
+function Slideshow<T extends { id: string }>({ items, delay, describe, onOpen, height = regular, children }: SlideshowProps<T>) {
   const [index, setIndex] = useState(0);
   const reduceMotion = useReducedMotion();
   const item = items[index];
@@ -45,7 +49,7 @@ function Slideshow<T extends { id: string }>({ items, delay, describe, onOpen, c
   }, [index, reduceMotion, delay, items.length]);
 
   return (
-    <button onClick={() => onOpen(item)} aria-label={describe(item)} className={`${frame} ${press} ${focusRing}`}>
+    <button onClick={() => onOpen(item)} aria-label={describe(item)} className={`${frame} ${height} ${press} ${focusRing}`}>
       <AnimatePresence initial={false}>
         <motion.span
           key={item.id}
@@ -106,16 +110,25 @@ export const ExperienceWidget: React.FC<{ onOpenApp: OpenApp }> = ({ onOpenApp }
 const certified = achievementsData.filter((a) => a.certificate && a.id !== 'dtu-brainwave');
 
 export const AchievementsWidget: React.FC<{ onOpenApp: OpenApp }> = ({ onOpenApp }) => (
-  <Widget name="Achievements">
-    <Slideshow items={certified} delay={4500} describe={(a) => `Achievement: ${a.title}, ${a.organization}`} onOpen={() => onOpenApp('certifications')}>
+  <Widget name="Achievements" className="portrait:flex-1 portrait:flex portrait:flex-col">
+    <Slideshow
+      items={certified}
+      delay={4500}
+      describe={(a) => `Achievement: ${a.title}, ${a.organization}`}
+      onOpen={() => onOpenApp('certifications')}
+      height={fill}
+    >
       {(a) => (
-        <span className="w-full p-3.5 short:p-3 landscape:p-3 flex items-center gap-3.5">
-          <span className="w-[46%] h-full flex items-center">
-            <img src={a.certificate} alt="" draggable={false} className="max-w-full max-h-full mx-auto rounded-lg ring-1 ring-black/10 dark:ring-white/15" />
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-[17px] leading-tight font-bold">{a.title}</span>
-            <span className={`block mt-1 text-[13px] leading-snug ${muted}`}>{a.organization}</span>
+        <span className="w-full flex flex-col landscape:flex-row landscape:items-center landscape:gap-3.5 landscape:p-3">
+          <img
+            src={a.certificate}
+            alt=""
+            draggable={false}
+            className="portrait:flex-1 portrait:min-h-0 portrait:w-full object-cover object-top landscape:h-full landscape:w-auto landscape:rounded-lg"
+          />
+          <span className="min-w-0 landscape:flex-1 portrait:px-4 portrait:pt-2.5 portrait:pb-3 portrait:border-t border-black/10 dark:border-white/10 short:flex short:items-baseline short:justify-between short:gap-2">
+            <span className="block text-[17px] short:text-[15px] short:flex-shrink-0 leading-tight font-bold">{a.title}</span>
+            <span className={`block mt-0.5 text-[13px] short:text-[12px] leading-snug short:truncate ${muted}`}>{a.organization}</span>
           </span>
         </span>
       )}
@@ -135,7 +148,7 @@ export const ClockWidget: React.FC<{ now: Date }> = ({ now }) => {
       <div
         role="img"
         aria-label={`Time in Delhi: ${time.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`}
-        className={`${frame} grid place-items-center`}
+        className={`${frame} ${regular} grid place-items-center`}
       >
         <svg viewBox="0 0 200 200" className="h-[90%]" fill="currentColor" stroke="currentColor">
           {Array.from({ length: 60 }, (_, i) => (
@@ -164,7 +177,7 @@ export const ClockWidget: React.FC<{ now: Date }> = ({ now }) => {
 
 export const CalendarWidget: React.FC<{ now: Date }> = ({ now }) => (
   <Widget name="Calendar">
-    <div className={`${frame} flex flex-col items-center justify-center`}>
+    <div className={`${frame} ${regular} flex flex-col items-center justify-center`}>
       <span className="text-[13px] leading-none font-semibold text-[#E0281E] dark:text-[#FF6961]">
         {now.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
       </span>

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Download, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { profileData } from '../../data/profile';
 import { mac } from '../UI/mac';
 
 const styles = ['Original', 'Polaroid', 'Circle'] as const;
 
-// Photos: zoom on the left, view switcher in the middle, download on the right
+// Photos: zoom on the left, view switcher in the middle
 export const PhotoViewerWindow: React.FC = () => {
   const [style, setStyle] = useState<(typeof styles)[number]>('Original');
   const [zoom, setZoom] = useState(1);
@@ -51,15 +51,6 @@ export const PhotoViewerWindow: React.FC = () => {
             </button>
           ))}
         </div>
-        <a
-          href={profileData.photoUrl}
-          download="Bhoomi_Gupta.jpg"
-          aria-label="Download photo"
-          title="Download photo"
-          className="justify-self-end p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/10"
-        >
-          <Download className="w-4 h-4" />
-        </a>
       </div>
 
       <div className="flex-1 min-h-0 overflow-hidden bg-[#ECECEE] dark:bg-black">

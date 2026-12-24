@@ -177,7 +177,7 @@ export const MobileHomeScreen: React.FC<MobileHomeScreenProps> = ({ onOpenApp, i
         </Page>
 
         <Page name="Home screen, page 2">
-          <div className={`flex flex-col ${gap}`}>
+          <div className={`flex flex-col portrait:flex-1 portrait:max-h-[540px] ${gap}`}>
             <div className="grid grid-cols-2 gap-4">
               <ClockWidget now={now} />
               <CalendarWidget now={now} />
